@@ -5,10 +5,10 @@ title: "Налаштування та перший запуск"
 description: "Встановіть інструменти, користуйтеся терміналом, створіть проєкт і запустіть його локально."
 estimated_minutes: 35
 prerequisites: ["00"]
-source_ids: ["RUST-BOOK-INSTALL", "CARGO-FIRST", "TAURI-START"]
+source_ids: ["RUST-BOOK-INSTALL", "CARGO-FIRST", "TAURI-START", "TAURI-PREREQUISITES"]
 quiz:
   required_score: 100
-  question_count: 8
+  question_count: 9
   passing_rule: exact-match
 ---
 
@@ -16,7 +16,7 @@ quiz:
 
 ## Мета
 
-Наприкінці цього модуля ви зможете перевірити наявність Rust, створити проєкт Cargo та згенерувати проєкт Tauri.
+Наприкінці цього модуля ви зможете перевірити наявність Rust, створити проєкт Cargo, встановити системні залежності, згенерувати проєкт Tauri і запустити його в режимі розробки.
 
 ## Урок 1: Термінал — це текстовий інтерфейс
 
@@ -50,13 +50,32 @@ cargo run
 
 ## Урок 3: Створіть проєкт Tauri
 
-Tauri надає `create-tauri-app` для генерації проєкту. Інструмент запитає, яку мову фронтенду, менеджер пакетів, шаблон інтерфейсу та інші параметри обрати. Для цього курсу оберіть TypeScript.
+Tauri компілює нативний застосунок, тож перш ніж щось генерувати, вашому комп'ютеру потрібні кілька інструментів. Офіційна сторінка з вимогами перелічує їх для кожної операційної системи:
+
+- **Windows:** Microsoft C++ Build Tools (набір «Desktop development with C++») і WebView2, який уже входить до сучасних версій Windows. Використовуйте MSVC-ланцюжок інструментів Rust: `rustup default stable-msvc`.
+- **macOS:** Xcode або лише інструменти командного рядка (`xcode-select --install`), якщо ви збираєте тільки настільні застосунки.
+- **Linux:** WebKitGTK і кілька бібліотек для збірки. Для Debian або Ubuntu документована команда наведена нижче; для інших дистрибутивів еквівалентні пакети перелічені в документації.
+- **Node.js:** версія LTS. Цей курс використовує фронтенд на TypeScript, тому потрібні Node.js і `npm`.
+
+```sh
+sudo apt install libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+```
+
+Tauri надає `create-tauri-app` для генерації проєкту. Інструмент запитає назву проєкту, мову фронтенду, менеджер пакетів і шаблон інтерфейсу. Для цього курсу оберіть TypeScript; шаблон Vanilla (без UI-фреймворку) дозволяє зосередитися на Tauri.
 
 ```sh
 npm create tauri-app@latest
 ```
 
-Отриманий проєкт має фронтенд-частину та директорію `src-tauri` для конфігурації Rust і Tauri. Для запуску розробки використовуйте скрипти менеджера пакетів згенерованого проєкту; точну команду показує сам згенерований проєкт.
+Отриманий проєкт має фронтенд-частину та директорію `src-tauri` для конфігурації Rust і Tauri. Перейдіть у нову теку, встановіть залежності фронтенду та запустіть застосунок у режимі розробки:
+
+```sh
+cd tauri-app
+npm install
+npm run tauri dev
+```
+
+Замініть `tauri-app` на назву проєкту, яку ви обрали. Під час першого запуску компілюються всі залежності Rust, тож це може тривати кілька хвилин; наступні запуски значно швидші. `npm run tauri dev` запускає сервер розробки фронтенду та відкриває вікно застосунку.
 
 Не запускайте команди, яких не розумієте, з ненадійних джерел. Джерелом команд налаштування, що використовуються в цьому курсі, є офіційна документація.
 
@@ -246,14 +265,39 @@ lesson_anchor: "урок-3-створіть-проєкт-tauri"
 source_ids: ["RUST-BOOK-INSTALL", "TAURI-START"]
 ```
 
+```quiz
+id: "01-q09"
+type: multiple-choice
+prompt: "Яка команда, виконана всередині згенерованого проєкту Tauri після `npm install`, запускає застосунок у режимі розробки?"
+select: single
+options:
+  - id: a
+    text: "npm run tauri dev"
+    correct: true
+  - id: b
+    text: "cargo new tauri dev"
+    correct: false
+  - id: c
+    text: "rustup run tauri"
+    correct: false
+  - id: d
+    text: "rustc --version dev"
+    correct: false
+explanation: "`npm run tauri dev` запускає сервер розробки фронтенду та відкриває вікно застосунку Tauri. Інші команди створюють проєкт Cargo, керують ланцюжками інструментів або виводять версію компілятора."
+lesson_anchor: "урок-3-створіть-проєкт-tauri"
+source_ids: ["TAURI-START"]
+```
+
 ## Що ви можете робити зараз
 
 - Перевірити встановлення Rust і розуміти роль rustup.
 - Створити та запустити базовий застосунок Cargo.
-- Розпізнавати фронтенд-частину та директорію `src-tauri` згенерованого проєкту Tauri.
+- Встановити системні залежності для вашої операційної системи.
+- Розпізнавати фронтенд-частину та директорію `src-tauri` згенерованого проєкту Tauri і запускати його командою `npm run tauri dev`.
 
 ## Джерела
 
 - [Мова програмування Rust — Встановлення](https://doc.rust-lang.org/stable/book/ch01-01-installation.html)
 - [The Cargo Book — Початок роботи](https://doc.rust-lang.org/cargo/getting-started/first-steps.html)
+- [Tauri v2 — Вимоги](https://v2.tauri.app/start/prerequisites/)
 - [Tauri v2 — Створення проєкту](https://v2.tauri.app/start/create-project/)

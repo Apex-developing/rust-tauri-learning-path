@@ -11,7 +11,7 @@ The course uses short, self-contained modules. Each module is a single Markdown 
 | ID | Module | Learner outcome | Quiz questions | Primary sources |
 | --- | --- | --- | ---: | --- |
 | `00` | Orientation: Programs, Rust, and Tauri | Explain what a program, frontend, backend, compiler, Rust, and Tauri are. | 6 | `RUST-BOOK-INTRO`, `TAURI-ARCH` |
-| `01` | Setup and First Run | Install the tools, use a terminal, create a project, and run it locally. | 8 | `RUST-BOOK-INSTALL`, `CARGO-FIRST`, `TAURI-START` |
+| `01` | Setup and First Run | Install the tools, use a terminal, create a project, and run it locally. | 9 | `RUST-BOOK-INSTALL`, `CARGO-FIRST`, `TAURI-START`, `TAURI-PREREQUISITES` |
 | `02` | Rust Fundamentals | Use variables, scalar and compound types, functions, conditions, and loops. | 12 | `RUST-BOOK-CH03` |
 | `03` | Ownership, References, and Slices | Predict moves and borrows, then use immutable and mutable references safely. | 12 | `RUST-BOOK-CH04` |
 | `04` | Modelling Data and Handling Failure | Use structs, enums, pattern matching, collections, `Option`, and `Result`. | 14 | `RUST-BOOK-CH05`, `RUST-BOOK-CH06`, `RUST-BOOK-CH08`, `RUST-BOOK-CH09` |
@@ -25,7 +25,7 @@ The course uses short, self-contained modules. Each module is a single Markdown 
 | `12` | Tests, Builds, and Release Basics | Run relevant checks, create a production bundle, and explain signing at a high level. | 10 | `RUST-BOOK-CH11`, `TAURI-DISTRIBUTION`, `TAURI-SIGNING` |
 | `13` | Mobile and the Next Projects | Identify platform constraints and choose a realistic next project. | 8 | `TAURI-MOBILE`, `TAURI-PLUGINS` |
 
-**Total:** 162 questions.
+**Total:** 163 questions.
 
 ## Completion requirements
 

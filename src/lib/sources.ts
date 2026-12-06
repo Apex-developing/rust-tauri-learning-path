@@ -116,6 +116,12 @@ export const SOURCE_REGISTRY: Record<string, SourceLink> = {
     label_uk: 'Tauri v2 — Створення проєкту',
     url: 'https://v2.tauri.app/start/create-project/'
   },
+  'TAURI-PREREQUISITES': {
+    id: 'TAURI-PREREQUISITES',
+    label: 'Tauri v2 — Prerequisites',
+    label_uk: 'Tauri v2 — Вимоги',
+    url: 'https://v2.tauri.app/start/prerequisites/'
+  },
   'TAURI-CALL-RUST': {
     id: 'TAURI-CALL-RUST',
     label: 'Tauri v2 — Calling Rust from the Frontend',
