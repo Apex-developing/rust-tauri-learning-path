@@ -52,10 +52,24 @@ Mobile workflows involve both the app itself and the platform tooling: device se
 Plugins add native capabilities to a Tauri app. Examples include filesystem access, geolocation, and other device features that are not part of the base app shell. Instead of inventing a custom bridge for every feature, you can choose a plugin that matches the platform capability you need.
 
 ```ts
-import { geolocation } from '@tauri-apps/plugin-geolocation';
+import {
+  checkPermissions,
+  requestPermissions,
+  getCurrentPosition,
+} from '@tauri-apps/plugin-geolocation';
 
-const position = await geolocation.getCurrentPosition();
+let permissions = await checkPermissions();
+if (permissions.location === 'prompt' || permissions.location === 'prompt-with-rationale') {
+  permissions = await requestPermissions(['location']);
+}
+
+if (permissions.location === 'granted') {
+  const position = await getCurrentPosition();
+  console.log(position.coords.latitude, position.coords.longitude);
+}
 ```
+
+The geolocation plugin targets Android and iOS. Like other device features, location needs the user's consent, so the code checks and requests the permission before it reads a position. The plugin must also be added to the project and allowed in a capability.
 
 This is the right point to think about your next project. You might build a small inventory tool, a note-taking app, a file organizer, or a desktop dashboard that uses Tauri's native APIs in a focused way.
 
@@ -210,7 +224,7 @@ prompt: "Which example best matches a plugin-based API call?"
 select: single
 options:
   - id: a
-    text: "const position = await geolocation.getCurrentPosition();"
+    text: "const position = await getCurrentPosition();"
     correct: true
   - id: b
     text: "const position = document.getElementById('location');"

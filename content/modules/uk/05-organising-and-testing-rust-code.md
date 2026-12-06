@@ -57,6 +57,10 @@ mod garden {
 Щоб внести шлях в область видимості та не повторювати його, використовуйте ключове слово `use`:
 
 ```rust
+mod garden {
+    pub fn plant_flower() {}
+}
+
 use crate::garden::plant_flower;
 
 fn main() {

@@ -22,15 +22,17 @@ quiz:
 
 Структура `struct` групує іменовані пов'язані поля. Вона корисна, коли значення описують одну річ.
 
-    struct Note {
-        title: String,
-        done: bool,
-    }
+```rust
+struct Note {
+    title: String,
+    done: bool,
+}
 
-    let note = Note {
-        title: String::from("Learn Rust"),
-        done: false,
-    };
+let note = Note {
+    title: String::from("Learn Rust"),
+    done: false,
+};
+```
 
 Щоб прочитати поле, використовуйте синтаксис з крапкою: `note.title`. Щоб змінити поле, весь екземпляр структури має бути прив'язаний з `mut`. Блок `impl` може визначати методи для структури. Метод починається з `self`, `&self` або `&mut self`.
 
@@ -38,11 +40,13 @@ quiz:
 
 Перелік `enum` перелічує можливі варіанти одного типу. Значення є одним варіантом, і варіант може зберігати дані.
 
-    enum SaveState {
-        Idle,
-        Saving,
-        Failed(String),
-    }
+```rust
+enum SaveState {
+    Idle,
+    Saving,
+    Failed(String),
+}
+```
 
 `match` обробляє значення за зразком і має покривати кожен можливий варіант. Використовуйте `if let`, коли вам потрібен лише один випадок.
 
@@ -50,20 +54,24 @@ quiz:
 
 `Vec<T>` — це зростаючий список, що містить елементи одного типу. `HashMap<K, V>` пов'язує значення з унікальним ключем. `String` — це власний, зростаючий текст у UTF-8. Rust не дозволяє індексувати String за допомогою `text[0]`, оскільки позиція байта не обов'язково є повним символом.
 
-    let mut names: Vec<String> = Vec::new();
-    names.push(String::from("Ada"));
+```rust
+let mut names: Vec<String> = Vec::new();
+names.push(String::from("Ada"));
+```
 
 ## Урок 4: Відсутність і виправна помилка — це значення
 
 `Option<T>` — це або `Some(value)`, або `None`. Використовуйте його, коли значення може законно бути відсутнім. `Result<T, E>` — це або `Ok(value)`, або `Err(error)`; використовуйте його, коли операція може завершитися помилкою, а викликач має відреагувати.
 
-    fn find_name(found: bool) -> Option<&'static str> {
-        if found { Some("Ada") } else { None }
-    }
+```rust
+fn find_name(found: bool) -> Option<&'static str> {
+    if found { Some("Ada") } else { None }
+}
 
-    fn parse_count(text: &str) -> Result<u32, std::num::ParseIntError> {
-        text.parse::<u32>()
-    }
+fn parse_count(text: &str) -> Result<u32, std::num::ParseIntError> {
+    text.parse::<u32>()
+}
+```
 
 Використовуйте `match`, щоб обробити обидва результати. Оператор `?` повертає помилку раніше з функції, яка має сумісний тип повернення Result. Уникайте `unwrap` для звичайного введення користувача, оскільки він панікує на None або Err.
 

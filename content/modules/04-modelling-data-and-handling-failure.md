@@ -22,15 +22,17 @@ By the end of this module, you can model related data and represent expected abs
 
 A `struct` groups named, related fields. It is useful when the values describe one thing.
 
-    struct Note {
-        title: String,
-        done: bool,
-    }
+```rust
+struct Note {
+    title: String,
+    done: bool,
+}
 
-    let note = Note {
-        title: String::from("Learn Rust"),
-        done: false,
-    };
+let note = Note {
+    title: String::from("Learn Rust"),
+    done: false,
+};
+```
 
 Use dot syntax to read a field: `note.title`. To change a field, the whole struct instance must be bound with `mut`. An `impl` block can define methods for a struct. A method starts with `self`, `&self`, or `&mut self`.
 
@@ -38,11 +40,13 @@ Use dot syntax to read a field: `note.title`. To change a field, the whole struc
 
 An `enum` lists possible variants of one type. A value is one variant, and a variant may hold data.
 
-    enum SaveState {
-        Idle,
-        Saving,
-        Failed(String),
-    }
+```rust
+enum SaveState {
+    Idle,
+    Saving,
+    Failed(String),
+}
+```
 
 `match` handles a value by pattern and must cover every possible variant. Use `if let` when you only need one case.
 
@@ -50,20 +54,24 @@ An `enum` lists possible variants of one type. A value is one variant, and a var
 
 `Vec<T>` is a growable list containing one element type. `HashMap<K, V>` associates a value with a unique key. `String` is owned, growable UTF-8 text. Rust does not allow indexing a String with `text[0]`, because a byte position is not necessarily a complete human character.
 
-    let mut names: Vec<String> = Vec::new();
-    names.push(String::from("Ada"));
+```rust
+let mut names: Vec<String> = Vec::new();
+names.push(String::from("Ada"));
+```
 
 ## Lesson 4: Absence and recoverable failure are values
 
 `Option<T>` is either `Some(value)` or `None`. Use it when a value may legitimately be absent. `Result<T, E>` is either `Ok(value)` or `Err(error)`; use it when an operation can fail and the caller should respond.
 
-    fn find_name(found: bool) -> Option<&'static str> {
-        if found { Some("Ada") } else { None }
-    }
+```rust
+fn find_name(found: bool) -> Option<&'static str> {
+    if found { Some("Ada") } else { None }
+}
 
-    fn parse_count(text: &str) -> Result<u32, std::num::ParseIntError> {
-        text.parse::<u32>()
-    }
+fn parse_count(text: &str) -> Result<u32, std::num::ParseIntError> {
+    text.parse::<u32>()
+}
+```
 
 Use `match` to handle both outcomes. The `?` operator returns an error early from a function that has a compatible Result return type. Avoid `unwrap` for normal user input because it panics on None or Err.
 

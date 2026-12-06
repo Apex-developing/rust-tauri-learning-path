@@ -32,6 +32,30 @@ async fn fetch_data() -> String {
 
 Блокуюча операція тримає потік зайнятим, доки не завершиться. Якщо завдання блокує потік інтерфейсу, екран може завмерти. Застосунок Tauri має уникати довгих блокуючих операцій у фронтенді або на шляху інтерфейсу, коли очікується плавна робота.
 
+У Tauri цей вибір видно в самій команді. Команда, оголошена без `async`, виконується в головному потоці — тому самому, що підтримує чутливість вікна, — тож повільна робота там заморожує застосунок. Команда, оголошена з `async`, виконується як окреме завдання, і вікно залишається чутливим, поки вона працює. Асинхронні команди мають приймати власні (owned) аргументи, наприклад `String` замість `&str`.
+
+```rust
+#[tauri::command]
+async fn load_report() -> String {
+    "report ready".to_string()
+}
+```
+
+`async` не робить важкі обчислення безкоштовними. Якщо команда виконує довгий розрахунок або викликає бібліотеку, що блокує, перенесіть цю частину в потік для блокуючої роботи за допомогою `tauri::async_runtime::spawn_blocking`:
+
+```rust
+fn slow_sum(limit: u64) -> u64 {
+    (1..=limit).sum()
+}
+
+#[tauri::command]
+async fn sum_numbers(limit: u64) -> Result<u64, String> {
+    tauri::async_runtime::spawn_blocking(move || slow_sum(limit))
+        .await
+        .map_err(|error| error.to_string())
+}
+```
+
 ### Запам'ятайте
 
 Асинхронна робота може чекати, не зупиняючи весь застосунок; блокуюча робота може заморозити інтерфейс, коли занадто довго займає головний потік.
@@ -52,10 +76,13 @@ await listen("download-progress", (event) => {
 use tauri::{AppHandle, Emitter};
 
 #[tauri::command]
-fn start_download(app: AppHandle) {
-    app.emit("download-progress", 25).unwrap();
-    app.emit("download-progress", 75).unwrap();
-    app.emit("download-progress", 100).unwrap();
+async fn start_download(app: AppHandle) -> Result<(), String> {
+    for percent in [25, 50, 75, 100] {
+        // ... виконайте тут одну частину роботи ...
+        app.emit("download-progress", percent)
+            .map_err(|error| error.to_string())?;
+    }
+    Ok(())
 }
 ```
 
@@ -77,6 +104,31 @@ await listen<number>("download-progress", (event) => {
 ```
 
 Цей шаблон особливо корисний для обробки файлів, довгих обчислень або роботи, що може тривати кілька секунд. Він не скасовує потреби в ефективному коді, але покращує зрозумілість і довіру користувача.
+
+Події розсилаються за іменем, і їх отримує будь-яка частина фронтенду, що слухає. Коли прогрес стосується одного конкретного виклику команди, документація Tauri радить натомість **канал** (channel): фронтенд створює `Channel`, передає його як аргумент команди й отримує кожне повідомлення, яке команда через нього надсилає, по порядку.
+
+```rust
+use tauri::ipc::Channel;
+
+#[tauri::command]
+async fn process_files(on_progress: Channel<u32>) -> Result<(), String> {
+    for percent in [25, 50, 75, 100] {
+        on_progress.send(percent).map_err(|error| error.to_string())?;
+    }
+    Ok(())
+}
+```
+
+```ts
+import { invoke, Channel } from "@tauri-apps/api/core";
+
+const onProgress = new Channel<number>();
+onProgress.onmessage = (percent) => {
+  console.log(`виконано ${percent}%`);
+};
+
+await invoke("process_files", { onProgress });
+```
 
 ### Запам'ятайте
 

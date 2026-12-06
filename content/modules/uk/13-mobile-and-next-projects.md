@@ -52,10 +52,24 @@ TAURI_DEV_HOST=192.168.1.10 npm run tauri ios dev
 Плагіни додають нативні можливості до застосунку Tauri. Приклади: доступ до файлової системи, геолокація та інші функції пристрою, які не входять до базової оболонки застосунку. Замість того щоб вигадувати власний міст для кожної функції, ви можете обрати плагін, що відповідає потрібній можливості платформи.
 
 ```ts
-import { geolocation } from '@tauri-apps/plugin-geolocation';
+import {
+  checkPermissions,
+  requestPermissions,
+  getCurrentPosition,
+} from '@tauri-apps/plugin-geolocation';
 
-const position = await geolocation.getCurrentPosition();
+let permissions = await checkPermissions();
+if (permissions.location === 'prompt' || permissions.location === 'prompt-with-rationale') {
+  permissions = await requestPermissions(['location']);
+}
+
+if (permissions.location === 'granted') {
+  const position = await getCurrentPosition();
+  console.log(position.coords.latitude, position.coords.longitude);
+}
 ```
+
+Плагін геолокації призначений для Android та iOS. Як і інші функції пристрою, місцезнаходження потребує згоди користувача, тому код перевіряє та запитує дозвіл, перш ніж читати позицію. Плагін також треба додати до проєкту й дозволити в можливості (capability).
 
 Це правильний момент подумати про ваш наступний проєкт. Ви можете зробити невеликий інструмент інвентаризації, застосунок для нотаток, органайзер файлів або настільну панель, яка цілеспрямовано використовує нативні API Tauri.
 
@@ -210,7 +224,7 @@ prompt: "Який приклад найкраще відповідає викл�
 select: single
 options:
   - id: a
-    text: "const position = await geolocation.getCurrentPosition();"
+    text: "const position = await getCurrentPosition();"
     correct: true
   - id: b
     text: "const position = document.getElementById('location');"
