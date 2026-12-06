@@ -59,9 +59,45 @@ await appWindow.setFocus();
 
 Іконка в треї дає користувачеві швидкий доступ до дій застосунку, навіть коли головне вікно закрите чи приховане. Tauri підтримує іконку трея та пов'язане з нею меню.
 
+Трей — це необов'язкова функція Cargo. Увімкніть `tray-icon` для залежності `tauri` у `src-tauri/Cargo.toml`, інакше код трея не скомпілюється:
+
+```toml
+tauri = { version = "2", features = ["tray-icon"] }
+```
+
+Зазвичай трей створюють із Rust, усередині `setup`. У цьому прикладі додано єдиний пункт «Quit», який явно завершує застосунок:
+
+```rust
+use tauri::{
+    menu::{Menu, MenuItem},
+    tray::TrayIconBuilder,
+};
+
+tauri::Builder::default()
+    .setup(|app| {
+        let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
+        let menu = Menu::with_items(app, &[&quit])?;
+
+        TrayIconBuilder::new()
+            .icon(app.default_window_icon().unwrap().clone())
+            .menu(&menu)
+            .on_menu_event(|app, event| {
+                if event.id.as_ref() == "quit" {
+                    app.exit(0);
+                }
+            })
+            .build(app)?;
+
+        Ok(())
+    })
+```
+
+Той самий трей можна створити й із фронтенду через JavaScript API, якщо застосунок надає відповідні дозволи трея в можливості (capability):
+
 ```ts
 import { TrayIcon } from '@tauri-apps/api/tray';
 import { Menu } from '@tauri-apps/api/menu';
+import { defaultWindowIcon } from '@tauri-apps/api/app';
 
 const menu = await Menu.new({
   items: [{ id: 'quit', text: 'Quit' }],
