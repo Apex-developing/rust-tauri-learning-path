@@ -32,6 +32,30 @@ async fn fetch_data() -> String {
 
 A blocking operation keeps a thread occupied until it is done. If a task blocks the UI thread, the interface may freeze. A Tauri app should avoid long blocking operations in the frontend or the UI path when a smoother experience is expected.
 
+In Tauri this choice is visible in the command itself. A command declared without `async` runs on the main thread, the same thread that keeps the window responsive, so slow work there freezes the app. A command declared with `async` runs as a separate task, and the window stays responsive while it works. Async commands should take owned arguments, such as `String` instead of `&str`.
+
+```rust
+#[tauri::command]
+async fn load_report() -> String {
+    "report ready".to_string()
+}
+```
+
+`async` does not make heavy computation free. If a command runs a long calculation or calls a library that blocks, move that part to a thread meant for blocking work with `tauri::async_runtime::spawn_blocking`:
+
+```rust
+fn slow_sum(limit: u64) -> u64 {
+    (1..=limit).sum()
+}
+
+#[tauri::command]
+async fn sum_numbers(limit: u64) -> Result<u64, String> {
+    tauri::async_runtime::spawn_blocking(move || slow_sum(limit))
+        .await
+        .map_err(|error| error.to_string())
+}
+```
+
 ### Remember
 
 Async work can wait without stopping the whole app; blocking work can freeze the interface when it occupies the main thread for too long.
@@ -52,10 +76,13 @@ await listen("download-progress", (event) => {
 use tauri::{AppHandle, Emitter};
 
 #[tauri::command]
-fn start_download(app: AppHandle) {
-    app.emit("download-progress", 25).unwrap();
-    app.emit("download-progress", 75).unwrap();
-    app.emit("download-progress", 100).unwrap();
+async fn start_download(app: AppHandle) -> Result<(), String> {
+    for percent in [25, 50, 75, 100] {
+        // ... do one part of the work here ...
+        app.emit("download-progress", percent)
+            .map_err(|error| error.to_string())?;
+    }
+    Ok(())
 }
 ```
 
@@ -77,6 +104,31 @@ await listen<number>("download-progress", (event) => {
 ```
 
 This pattern is especially useful for file processing, long computations, or work that may take several seconds. It does not remove the need for efficient code, but it improves clarity and user trust.
+
+Events are broadcast by name, and any part of the frontend that listens receives them. When progress belongs to one specific command call, the Tauri documentation recommends a **channel** instead: the frontend creates a `Channel`, passes it as a command argument, and receives every message the command sends through it, in order.
+
+```rust
+use tauri::ipc::Channel;
+
+#[tauri::command]
+async fn process_files(on_progress: Channel<u32>) -> Result<(), String> {
+    for percent in [25, 50, 75, 100] {
+        on_progress.send(percent).map_err(|error| error.to_string())?;
+    }
+    Ok(())
+}
+```
+
+```ts
+import { invoke, Channel } from "@tauri-apps/api/core";
+
+const onProgress = new Channel<number>();
+onProgress.onmessage = (percent) => {
+  console.log(`${percent}% done`);
+};
+
+await invoke("process_files", { onProgress });
+```
 
 ### Remember
 

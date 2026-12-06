@@ -85,6 +85,7 @@ A function that returns a string slice (`&str`) without taking any reference as 
 An `if` condition must evaluate to a `bool`. Because `if` is an expression, its branches can produce a value of the same type.
 
 ```rust
+let score = 12;
 let message = if score >= 10 { "Passed" } else { "Try again" };
 ```
 

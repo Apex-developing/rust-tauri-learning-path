@@ -57,6 +57,10 @@ To call a function inside a module, you use a **path**. A path can be:
 To bring a path into scope so you do not have to repeat it, use the `use` keyword:
 
 ```rust
+mod garden {
+    pub fn plant_flower() {}
+}
+
 use crate::garden::plant_flower;
 
 fn main() {

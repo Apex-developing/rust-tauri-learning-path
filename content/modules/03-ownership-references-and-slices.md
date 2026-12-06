@@ -87,7 +87,7 @@ fn first_word(text: &str) -> &str {
 }
 ```
 
-String literals have type `&str`. Prefer a `&str` function parameter when the function only needs to read text: it accepts both string slices and references to `String`.
+String literals have type `&str`. Prefer a `&str` function parameter when the function only needs to read text: it accepts both string slices and references to `String`. For example, `length_of` from Lesson 2 is better written as `fn length_of(text: &str) -> usize`: it still accepts `&name`, and it now also accepts a literal such as `length_of("Ada")`.
 
 ## Check your understanding
 

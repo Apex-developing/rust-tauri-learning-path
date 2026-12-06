@@ -85,6 +85,7 @@ fn label(is_ready: bool) -> &'static str {
 Умова в `if` повинна обчислюватися в `bool`. Оскільки `if` є виразом, його гілки можуть створювати значення того самого типу.
 
 ```rust
+let score = 12;
 let message = if score >= 10 { "Passed" } else { "Try again" };
 ```
 
