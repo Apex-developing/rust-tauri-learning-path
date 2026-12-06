@@ -26,7 +26,7 @@ When a command needs shared data, Tauri can manage state from the Rust side. The
 
 ```rust
 use std::sync::Mutex;
-use tauri::{Manager, State};
+use tauri::State;
 
 pub struct AppState {
     pub counter: Mutex<u32>,
@@ -39,6 +39,20 @@ fn increment(state: State<'_, AppState>) -> u32 {
     *counter
 }
 ```
+
+A command can only receive `State<'_, AppState>` if the app registered that state first. Register it on the builder with `manage`, next to the command handler:
+
+```rust
+pub fn run() {
+    tauri::Builder::default()
+        .manage(AppState { counter: Mutex::new(0) })
+        .invoke_handler(tauri::generate_handler![increment])
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
+}
+```
+
+The `Mutex` is there because several commands may run at the same time; it lets only one of them change the counter at once. If you ask for a state type that was never registered, the app fails when the command runs, not when it compiles.
 
 The frontend can ask the backend for a value or trigger a command that changes it, but the state itself lives in Rust when it is part of the app's shared logic.
 

@@ -59,9 +59,45 @@ Window operations are about user flow: make it easier to open, focus, and restor
 
 A tray icon gives the user a quick way to access app actions even when the main window is closed or hidden. Tauri supports a tray icon and a menu associated with it.
 
+The tray is an optional Cargo feature. Enable `tray-icon` for the `tauri` dependency in `src-tauri/Cargo.toml`, or the tray code will not compile:
+
+```toml
+tauri = { version = "2", features = ["tray-icon"] }
+```
+
+The usual way to create a tray is from Rust, inside `setup`. This example adds a single "Quit" item that exits the app explicitly:
+
+```rust
+use tauri::{
+    menu::{Menu, MenuItem},
+    tray::TrayIconBuilder,
+};
+
+tauri::Builder::default()
+    .setup(|app| {
+        let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
+        let menu = Menu::with_items(app, &[&quit])?;
+
+        TrayIconBuilder::new()
+            .icon(app.default_window_icon().unwrap().clone())
+            .menu(&menu)
+            .on_menu_event(|app, event| {
+                if event.id.as_ref() == "quit" {
+                    app.exit(0);
+                }
+            })
+            .build(app)?;
+
+        Ok(())
+    })
+```
+
+The same tray can also be created from the frontend with the JavaScript API, provided the app grants the matching tray permissions in a capability:
+
 ```ts
 import { TrayIcon } from '@tauri-apps/api/tray';
 import { Menu } from '@tauri-apps/api/menu';
+import { defaultWindowIcon } from '@tauri-apps/api/app';
 
 const menu = await Menu.new({
   items: [{ id: 'quit', text: 'Quit' }],

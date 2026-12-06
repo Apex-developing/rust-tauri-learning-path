@@ -73,10 +73,12 @@ fn double(value: i32) -> i32 {
 The last expression in a block is returned when it has no semicolon. Adding a semicolon turns it into a statement and changes this behavior.
 
 ```rust
-fn label(is_ready: bool) -> &str {
+fn label(is_ready: bool) -> &'static str {
     if is_ready { "Ready" } else { "Waiting" }
 }
 ```
+
+A function that returns a string slice (`&str`) without taking any reference as input must say how long the returned text is valid. String literals are stored in the program itself, so they are valid for the whole run: `&'static str`. You will meet lifetimes properly later; for now, remember that a bare `-> &str` with no reference parameters does not compile.
 
 ## Lesson 4: Choose and repeat with control flow
 

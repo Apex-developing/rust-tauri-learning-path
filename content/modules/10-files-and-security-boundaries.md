@@ -37,9 +37,12 @@ Tauri uses capabilities and permissions to decide what the frontend can access. 
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main-capability",
   "description": "Allow the main window to change its title",
+  "windows": ["main"],
   "permissions": ["core:window:allow-set-title"]
 }
 ```
+
+Capability files live in the `src-tauri/capabilities/` folder as JSON or TOML. The `windows` list uses window labels (such as `main`), not window titles, to decide which windows receive the permissions. By default every capability file in that folder is enabled; if you want to enable only some of them, list their identifiers under `app.security.capabilities` in `tauri.conf.json`.
 
 The idea is least privilege: only grant the permissions needed for a specific feature. If a feature does not need file access, do not expose file permissions for it.
 
@@ -58,6 +61,23 @@ const contents = await readFile("notes.txt", {
   baseDir: BaseDirectory.AppData
 });
 ```
+
+Using a base directory is only half of the setup. A file-system permission by itself does not grant access to any path: you must also give the permission an `allow` scope that lists the paths it may touch. Without a matching scope, the call above is rejected.
+
+```json
+{
+  "identifier": "main-capability",
+  "windows": ["main"],
+  "permissions": [
+    {
+      "identifier": "fs:allow-read-file",
+      "allow": [{ "path": "$APPDATA/notes.txt" }]
+    }
+  ]
+}
+```
+
+Here the main window may read only `notes.txt` inside the app data directory (`$APPDATA`). Before you can use the plugin at all, add it to the project (for example with `npm run tauri add fs`), which installs the Rust crate and the `@tauri-apps/plugin-fs` package and registers the plugin with `.plugin(tauri_plugin_fs::init())`.
 
 This is safer than allowing arbitrary file paths from the frontend. Restricting the allowed directory and validating the target path reduces the risk of path traversal or accidental access outside the intended area.
 
