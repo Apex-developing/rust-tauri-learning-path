@@ -7,6 +7,7 @@ const CURRICULUM_DIR = path.join(ROOT_DIR, 'curriculum');
 const CONTENT_DIR = path.join(ROOT_DIR, 'content');
 const SOURCES_FILE = path.join(CURRICULUM_DIR, 'SOURCES.md');
 const COURSE_YAML = path.join(CONTENT_DIR, 'course.yaml');
+const APP_SOURCES_FILE = path.join(ROOT_DIR, 'src', 'lib', 'sources.ts');
 
 interface CourseModuleRef {
   id: string;
@@ -91,6 +92,20 @@ function runValidation() {
     validSourceIds.add(match[1]);
   }
   console.log(`Loaded ${validSourceIds.size} source IDs from SOURCES.md`);
+
+  // The app shows source links from its own registry and silently drops unknown IDs.
+  const appSourcesContent = fs.readFileSync(APP_SOURCES_FILE, 'utf-8');
+  const appSourceIds = new Set([...appSourcesContent.matchAll(/^\s*'([A-Z0-9-]+)':\s*\{/gm)].map((m) => m[1]));
+  for (const id of validSourceIds) {
+    if (!appSourceIds.has(id)) {
+      reportError(APP_SOURCES_FILE, `Source ID "${id}" from SOURCES.md has no entry in the app's source registry`);
+    }
+  }
+  for (const id of appSourceIds) {
+    if (!validSourceIds.has(id)) {
+      reportError(APP_SOURCES_FILE, `Source ID "${id}" is not listed in SOURCES.md`);
+    }
+  }
 
   // 2. Read and parse course.yaml
   if (!fs.existsSync(COURSE_YAML)) {

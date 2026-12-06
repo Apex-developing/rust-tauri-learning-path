@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "deploy:pages": "npm run build && gh-pages -d dist",
     "validate": "node --loader ts-node/esm scripts/validate-course.ts",
-    "compile": "node --loader ts-node/esm scripts/compile-course.ts"
+    "compile": "node --loader ts-node/esm scripts/compile-course.ts",
+    "check:rust": "node --loader ts-node/esm scripts/check-rust-snippets.ts"
   },
   "dependencies": {
     "clsx": "^2.1.1",
