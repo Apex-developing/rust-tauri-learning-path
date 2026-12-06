@@ -26,7 +26,7 @@ quiz:
 
 ```rust
 use std::sync::Mutex;
-use tauri::{Manager, State};
+use tauri::State;
 
 pub struct AppState {
     pub counter: Mutex<u32>,
@@ -39,6 +39,20 @@ fn increment(state: State<'_, AppState>) -> u32 {
     *counter
 }
 ```
+
+Команда може отримати `State<'_, AppState>` лише тоді, коли застосунок попередньо зареєстрував цей стан. Зареєструйте його в білдері через `manage`, поруч із обробником команд:
+
+```rust
+pub fn run() {
+    tauri::Builder::default()
+        .manage(AppState { counter: Mutex::new(0) })
+        .invoke_handler(tauri::generate_handler![increment])
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
+}
+```
+
+`Mutex` потрібен, бо кілька команд можуть виконуватися одночасно; він дозволяє лише одній з них змінювати лічильник у певний момент. Якщо запросити тип стану, який ніколи не було зареєстровано, застосунок збійне під час виконання команди, а не під час компіляції.
 
 Фронтенд може запитати в бекенду значення або запустити команду, що його змінює, але сам стан живе в Rust, коли він є частиною спільної логіки застосунку.
 
