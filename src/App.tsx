@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { CourseOverview } from './components/CourseOverview';
 import { ModuleReader } from './components/ModuleReader';
 import { QuizScreen } from './components/QuizScreen';
-import { COURSE_DATA, getModuleById, getNextUnlockedModuleId } from './lib/course-data';
-import { getText, localizeModuleDescription, localizeModuleTitle, type Language } from './lib/i18n';
+import { getCourseData, getModuleById, getNextUnlockedModuleId } from './lib/course-data';
+import { getText, type Language } from './lib/i18n';
 import { readProgress, saveProgress, type CourseProgressState, updateModuleResult } from './lib/progress-db';
 import type { ModuleStatus } from './types/course';
 
@@ -64,15 +64,7 @@ export default function App() {
     })();
   }, []);
 
-  const localizedModules = useMemo(
-    () =>
-      COURSE_DATA.modules.map((module) => ({
-        ...module,
-        title: localizeModuleTitle(module.id, language, module.title),
-        description: localizeModuleDescription(module.id, language, module.description)
-      })),
-    [language]
-  );
+  const localizedModules = useMemo(() => getCourseData(language).modules, [language]);
 
   const currentModule = useMemo(
     () => localizedModules.find((module) => module.id === selectedModuleId) ?? localizedModules[0],
@@ -176,7 +168,7 @@ export default function App() {
           <h2>Rust &amp; Tauri</h2>
         </div>
         <div className="topbar-actions">
-          <button type="button" className="lang-toggle" onClick={toggleLanguage} aria-label="Change language">
+          <button type="button" className="lang-toggle" onClick={toggleLanguage} aria-label={language === 'en' ? 'Change language' : 'Змінити мову'}>
             {language === 'en' ? 'UA' : 'EN'}
           </button>
           <div className="topbar-progress">

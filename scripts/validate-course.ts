@@ -12,6 +12,7 @@ interface CourseModuleRef {
   id: string;
   slug: string;
   file: string;
+  file_uk?: string;
 }
 
 interface CourseManifest {
@@ -60,8 +61,9 @@ function slugifyHeader(header: string): string {
   // Remove markdown header prefixes (e.g., '## ') and trim
   const cleanHeader = header.replace(/^#+\s+/, '').trim();
   return cleanHeader
+    .normalize('NFKC')
     .toLowerCase()
-    .replace(/[^\w\s-]/g, '') // Remove non-alphanumeric/spaces/dashes (like colons, question marks)
+    .replace(/[^\p{L}\p{N}\s-]/gu, '') // Remove punctuation; keep letters (incl. Cyrillic), numbers, spaces, dashes
     .replace(/\s+/g, '-')     // Replace spaces with -
     .replace(/-+/g, '-');     // Collapse multiple dashes
 }
@@ -105,10 +107,16 @@ function runValidation() {
 
   console.log(`Manifest loaded. Contains ${manifest.modules?.length || 0} modules.`);
 
+  // 3. Validate each module for every language
+  const quizSignaturesByLanguage: Record<string, Map<string, string>> = {
+    en: new Map<string, string>(),
+    uk: new Map<string, string>()
+  };
+
+  for (const language of ['en', 'uk'] as const) {
   const seenModuleIds = new Set<string>();
   const seenModuleSlugs = new Set<string>();
 
-  // 3. Validate each module
   for (const modRef of manifest.modules) {
     // Validate manifest entry
     if (!modRef.id || typeof modRef.id !== 'string') {
@@ -129,9 +137,14 @@ function runValidation() {
       seenModuleSlugs.add(modRef.slug);
     }
 
-    const moduleFilePath = path.join(CONTENT_DIR, modRef.file);
+    const moduleFileRef = language === 'uk' ? modRef.file_uk : modRef.file;
+    if (!moduleFileRef) {
+      reportError(COURSE_YAML, `Module "${modRef.id}" is missing the ${language === 'uk' ? 'file_uk' : 'file'} path`);
+      continue;
+    }
+    const moduleFilePath = path.join(CONTENT_DIR, moduleFileRef);
     if (!fs.existsSync(moduleFilePath)) {
-      reportError(COURSE_YAML, `Module "${modRef.id}" file not found at path: ${modRef.file}`);
+      reportError(COURSE_YAML, `Module "${modRef.id}" (${language}) file not found at path: ${moduleFileRef}`);
       continue;
     }
 
@@ -341,6 +354,32 @@ function runValidation() {
           }
         }
       }
+
+      // Record the answer-key signature so the two languages can be compared later.
+      if (quiz.id && typeof quiz.id === 'string' && Array.isArray(quiz.options)) {
+        quizSignaturesByLanguage[language].set(
+          quiz.id,
+          JSON.stringify({
+            select: quiz.select,
+            options: quiz.options.map((opt) => ({ id: opt.id, correct: opt.correct }))
+          })
+        );
+      }
+    }
+  }
+  }
+
+  // 4. Compare quiz answer keys across languages
+  const enSignatures = quizSignaturesByLanguage.en;
+  const ukSignatures = quizSignaturesByLanguage.uk;
+  const allQuizIds = new Set<string>([...enSignatures.keys(), ...ukSignatures.keys()]);
+  for (const quizId of allQuizIds) {
+    if (!enSignatures.has(quizId)) {
+      reportError(COURSE_YAML, `Quiz "${quizId}" exists in uk but is missing in en`);
+    } else if (!ukSignatures.has(quizId)) {
+      reportError(COURSE_YAML, `Quiz "${quizId}" exists in en but is missing in uk`);
+    } else if (enSignatures.get(quizId) !== ukSignatures.get(quizId)) {
+      reportError(COURSE_YAML, `Quiz "${quizId}" answer key (select or correct flags) differs between en and uk`);
     }
   }
 

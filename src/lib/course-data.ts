@@ -1,10 +1,21 @@
-import courseDataJson from '../generated/course-data.json';
+import courseDataEn from '../generated/course-data.en.json';
+import courseDataUk from '../generated/course-data.uk.json';
 import type { CourseData, ModuleData } from '../types/course';
+import type { Language } from './i18n';
 
-export const COURSE_DATA = courseDataJson as CourseData;
+const COURSE_DATA_BY_LANGUAGE: Record<Language, CourseData> = {
+  en: courseDataEn as CourseData,
+  uk: courseDataUk as CourseData
+};
 
-export function getModuleById(id: string): ModuleData | undefined {
-  return COURSE_DATA.modules.find((module) => module.id === id);
+export const COURSE_DATA: CourseData = COURSE_DATA_BY_LANGUAGE.en;
+
+export function getCourseData(language: Language): CourseData {
+  return COURSE_DATA_BY_LANGUAGE[language] ?? COURSE_DATA_BY_LANGUAGE.en;
+}
+
+export function getModuleById(id: string, language: Language = 'en'): ModuleData | undefined {
+  return getCourseData(language).modules.find((module) => module.id === id);
 }
 
 export function getModuleIndex(moduleId: string): number {

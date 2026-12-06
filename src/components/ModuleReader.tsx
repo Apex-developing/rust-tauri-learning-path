@@ -1,5 +1,5 @@
 import { marked } from 'marked';
-import { translateModuleContent, type Language } from '../lib/i18n';
+import type { Language } from '../lib/i18n';
 import { getSourceLink } from '../lib/sources';
 import type { ModuleData } from '../types/course';
 
@@ -13,11 +13,10 @@ interface ModuleReaderProps {
 }
 
 export function ModuleReader({ module, onStartQuiz, onBack, isQuizAvailable, strings, language }: ModuleReaderProps) {
-  const localizedContent = translateModuleContent(module.content, language);
-  const contentWithoutSources = localizedContent.replace(/\n?##\s*(?:Sources|Джерела)\s*\n[\s\S]*$/i, '').trim();
+  const contentWithoutSources = module.content.replace(/\n?##\s*(?:Sources|Джерела)\s*\n[\s\S]*$/i, '').trim();
   const contentHtml = marked.parse(contentWithoutSources, { gfm: true, breaks: false }) as string;
   const sourceLinks = module.source_ids
-    .map((sourceId) => getSourceLink(sourceId))
+    .map((sourceId) => getSourceLink(sourceId, language))
     .filter((link): link is NonNullable<typeof link> => Boolean(link));
 
   return (
