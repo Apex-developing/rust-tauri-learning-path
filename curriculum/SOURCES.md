@@ -22,6 +22,7 @@ All content must be derived from the official documentation below. Links are del
 | `SERDE-OVERVIEW` | [Serde — Overview](https://serde.rs/) | 07 |
 | `TAURI-ARCH` | [Tauri v2 — Architecture](https://v2.tauri.app/concept/architecture/) | 00 |
 | `TAURI-START` | [Tauri v2 — Start a Project](https://v2.tauri.app/start/create-project/) | 01 |
+| `TAURI-PREREQUISITES` | [Tauri v2 — Prerequisites](https://v2.tauri.app/start/prerequisites/) | 01 |
 | `TAURI-CALL-RUST` | [Tauri v2 — Calling Rust from the Frontend](https://v2.tauri.app/develop/calling-rust/) | 07 |
 | `TAURI-CALL-FRONTEND` | [Tauri v2 — Calling the Frontend from Rust](https://v2.tauri.app/develop/calling-frontend/) | 09 |
 | `TAURI-STATE` | [Tauri v2 — State Management](https://v2.tauri.app/develop/state-management/) | 08 |

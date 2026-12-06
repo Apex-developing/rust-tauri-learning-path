@@ -232,9 +232,10 @@
       "source_ids": [
         "RUST-BOOK-INSTALL",
         "CARGO-FIRST",
-        "TAURI-START"
+        "TAURI-START",
+        "TAURI-PREREQUISITES"
       ],
-      "content": "# Setup and First Run\n\n## Goal\n\nBy the end of this module, you can verify Rust, create a Cargo project, and scaffold a Tauri project.\n\n## Lesson 1: The terminal is a text interface\n\nA **terminal** lets you give commands to your operating system by typing text. The current folder is called the working directory. The command prompt symbol, such as `$` in many examples, is not part of the command you type.\n\nRust is installed and managed with `rustup`. After installation, verify that the compiler is available:\n\n```sh\nrustc --version\n```\n\n`rustc` is the Rust compiler. `rustup` manages installed Rust toolchains and can update them with `rustup update`.\n\n### Remember\n\nType the command after the prompt symbol, not the prompt symbol itself.\n\n## Lesson 2: Cargo manages Rust projects\n\n**Cargo** is Rust's build tool and package manager. It creates projects, compiles code, runs programs, adds dependencies, and runs tests.\n\nCreate a small Rust application with:\n\n```sh\ncargo new hello_rust\ncd hello_rust\ncargo run\n```\n\n`cargo new` creates a project folder. `cargo run` builds the project when necessary and then runs the resulting program. A new application package includes `Cargo.toml`, which describes the package, and `src/main.rs`, which contains the program entry point.\n\n## Lesson 3: Create a Tauri project\n\nTauri provides `create-tauri-app` to scaffold a project. It asks you to choose a frontend language, package manager, UI template, and other options. For this course, choose TypeScript.\n\n```sh\nnpm create tauri-app@latest\n```\n\nThe resulting project has a frontend area and a `src-tauri` directory for Rust and Tauri configuration. Use the generated project's package-manager scripts to start development; the exact command is shown by the scaffolded project.\n\nDo not run commands you do not understand from an untrusted source. Official documentation is the source for the setup commands used in this course.\n\n## Check your understanding\n\n\n\n\n\n\n\n\n\n## What you can do now\n\n- Verify a Rust installation and understand the role of rustup.\n- Create and run a basic Cargo application.\n- Recognise the frontend and `src-tauri` areas of a scaffolded Tauri project.",
+      "content": "# Setup and First Run\n\n## Goal\n\nBy the end of this module, you can verify Rust, create a Cargo project, install the system prerequisites, scaffold a Tauri project, and start it in development mode.\n\n## Lesson 1: The terminal is a text interface\n\nA **terminal** lets you give commands to your operating system by typing text. The current folder is called the working directory. The command prompt symbol, such as `$` in many examples, is not part of the command you type.\n\nRust is installed and managed with `rustup`. After installation, verify that the compiler is available:\n\n```sh\nrustc --version\n```\n\n`rustc` is the Rust compiler. `rustup` manages installed Rust toolchains and can update them with `rustup update`.\n\n### Remember\n\nType the command after the prompt symbol, not the prompt symbol itself.\n\n## Lesson 2: Cargo manages Rust projects\n\n**Cargo** is Rust's build tool and package manager. It creates projects, compiles code, runs programs, adds dependencies, and runs tests.\n\nCreate a small Rust application with:\n\n```sh\ncargo new hello_rust\ncd hello_rust\ncargo run\n```\n\n`cargo new` creates a project folder. `cargo run` builds the project when necessary and then runs the resulting program. A new application package includes `Cargo.toml`, which describes the package, and `src/main.rs`, which contains the program entry point.\n\n## Lesson 3: Create a Tauri project\n\nTauri compiles a native app, so your computer needs a few tools before you scaffold anything. The official prerequisites page lists them for each operating system:\n\n- **Windows:** Microsoft C++ Build Tools (the \"Desktop development with C++\" workload) and WebView2, which is already included in current versions of Windows. Use the MSVC Rust toolchain: `rustup default stable-msvc`.\n- **macOS:** Xcode, or only the command line tools (`xcode-select --install`) if you build desktop apps only.\n- **Linux:** WebKitGTK and a few build libraries. On Debian or Ubuntu the documented command is shown below; other distributions have equivalent packages listed in the docs.\n- **Node.js:** the LTS version. This course uses a TypeScript frontend, so it needs Node.js and `npm`.\n\n```sh\nsudo apt install libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev\n```\n\nTauri provides `create-tauri-app` to scaffold a project. It asks you to choose a project name, a frontend language, a package manager, and a UI template. For this course, choose TypeScript; the Vanilla template (no UI framework) keeps the focus on Tauri.\n\n```sh\nnpm create tauri-app@latest\n```\n\nThe resulting project has a frontend area and a `src-tauri` directory for Rust and Tauri configuration. Move into the new folder, install the frontend dependencies, and start the app in development mode:\n\n```sh\ncd tauri-app\nnpm install\nnpm run tauri dev\n```\n\nReplace `tauri-app` with the project name you chose. The first run compiles all Rust dependencies, so it can take several minutes; later runs are much faster. `npm run tauri dev` starts the frontend development server and opens the app window.\n\nDo not run commands you do not understand from an untrusted source. Official documentation is the source for the setup commands used in this course.\n\n## Check your understanding\n\n\n\n\n\n\n\n\n\n\n## What you can do now\n\n- Verify a Rust installation and understand the role of rustup.\n- Create and run a basic Cargo application.\n- Install the system prerequisites for your operating system.\n- Recognise the frontend and `src-tauri` areas of a scaffolded Tauri project, and start it with `npm run tauri dev`.",
       "quizzes": [
         {
           "id": "01-q01",
@@ -498,6 +499,39 @@
           "lesson_anchor": "lesson-3-create-a-tauri-project",
           "source_ids": [
             "RUST-BOOK-INSTALL",
+            "TAURI-START"
+          ]
+        },
+        {
+          "id": "01-q09",
+          "type": "multiple-choice",
+          "prompt": "Which command, run inside a scaffolded Tauri project after `npm install`, starts the app in development mode?",
+          "select": "single",
+          "options": [
+            {
+              "id": "a",
+              "text": "npm run tauri dev",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "text": "cargo new tauri dev",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "rustup run tauri",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "rustc --version dev",
+              "correct": false
+            }
+          ],
+          "explanation": "`npm run tauri dev` starts the frontend development server and opens the Tauri app window. The other commands create a Cargo project, manage toolchains, or print a compiler version.",
+          "lesson_anchor": "lesson-3-create-a-tauri-project",
+          "source_ids": [
             "TAURI-START"
           ]
         }
