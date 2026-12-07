@@ -22,7 +22,7 @@ By the end of this module, you can model related data and represent expected abs
 
 A `struct` groups named, related fields. It is useful when the values describe one thing.
 
-```rust
+```rust run
 struct Note {
     title: String,
     done: bool,
@@ -32,6 +32,7 @@ let note = Note {
     title: String::from("Learn Rust"),
     done: false,
 };
+println!("{} (done: {})", note.title, note.done);
 ```
 
 Use dot syntax to read a field: `note.title`. To change a field, the whole struct instance must be bound with `mut`. An `impl` block can define methods for a struct. A method starts with `self`, `&self`, or `&mut self`.
@@ -40,11 +41,19 @@ Use dot syntax to read a field: `note.title`. To change a field, the whole struc
 
 An `enum` lists possible variants of one type. A value is one variant, and a variant may hold data.
 
-```rust
+```rust run
 enum SaveState {
     Idle,
     Saving,
     Failed(String),
+}
+
+let state = SaveState::Failed(String::from("disk full"));
+
+match state {
+    SaveState::Idle => println!("idle"),
+    SaveState::Saving => println!("saving"),
+    SaveState::Failed(reason) => println!("failed: {reason}"),
 }
 ```
 
@@ -54,16 +63,17 @@ enum SaveState {
 
 `Vec<T>` is a growable list containing one element type. `HashMap<K, V>` associates a value with a unique key. `String` is owned, growable UTF-8 text. Rust does not allow indexing a String with `text[0]`, because a byte position is not necessarily a complete human character.
 
-```rust
+```rust run
 let mut names: Vec<String> = Vec::new();
 names.push(String::from("Ada"));
+println!("{names:?}");
 ```
 
 ## Lesson 4: Absence and recoverable failure are values
 
 `Option<T>` is either `Some(value)` or `None`. Use it when a value may legitimately be absent. `Result<T, E>` is either `Ok(value)` or `Err(error)`; use it when an operation can fail and the caller should respond.
 
-```rust
+```rust run
 fn find_name(found: bool) -> Option<&'static str> {
     if found { Some("Ada") } else { None }
 }
@@ -71,6 +81,10 @@ fn find_name(found: bool) -> Option<&'static str> {
 fn parse_count(text: &str) -> Result<u32, std::num::ParseIntError> {
     text.parse::<u32>()
 }
+
+println!("{:?}", find_name(true));
+println!("{:?}", parse_count("42"));
+println!("{:?}", parse_count("forty-two"));
 ```
 
 Use `match` to handle both outcomes. The `?` operator returns an error early from a function that has a compatible Result return type. Avoid `unwrap` for normal user input because it panics on None or Err.
@@ -79,7 +93,7 @@ Use `match` to handle both outcomes. The `?` operator returns an error early fro
 
 A **newtype** is a tuple struct with a single field. It wraps an existing type and gives it a separate identity. `UserId(u32)` and `ProductId(u32)` both hold a `u32`, but they are different types, so the compiler will not let you mix them up.
 
-```rust
+```rust run
 struct UserId(u32);
 struct ProductId(u32);
 

@@ -22,7 +22,7 @@ quiz:
 
 Структура `struct` групує іменовані пов'язані поля. Вона корисна, коли значення описують одну річ.
 
-```rust
+```rust run
 struct Note {
     title: String,
     done: bool,
@@ -32,6 +32,7 @@ let note = Note {
     title: String::from("Learn Rust"),
     done: false,
 };
+println!("{} (done: {})", note.title, note.done);
 ```
 
 Щоб прочитати поле, використовуйте синтаксис з крапкою: `note.title`. Щоб змінити поле, весь екземпляр структури має бути прив'язаний з `mut`. Блок `impl` може визначати методи для структури. Метод починається з `self`, `&self` або `&mut self`.
@@ -40,11 +41,19 @@ let note = Note {
 
 Перелік `enum` перелічує можливі варіанти одного типу. Значення є одним варіантом, і варіант може зберігати дані.
 
-```rust
+```rust run
 enum SaveState {
     Idle,
     Saving,
     Failed(String),
+}
+
+let state = SaveState::Failed(String::from("disk full"));
+
+match state {
+    SaveState::Idle => println!("idle"),
+    SaveState::Saving => println!("saving"),
+    SaveState::Failed(reason) => println!("failed: {reason}"),
 }
 ```
 
@@ -54,16 +63,17 @@ enum SaveState {
 
 `Vec<T>` — це зростаючий список, що містить елементи одного типу. `HashMap<K, V>` пов'язує значення з унікальним ключем. `String` — це власний, зростаючий текст у UTF-8. Rust не дозволяє індексувати String за допомогою `text[0]`, оскільки позиція байта не обов'язково є повним символом.
 
-```rust
+```rust run
 let mut names: Vec<String> = Vec::new();
 names.push(String::from("Ada"));
+println!("{names:?}");
 ```
 
 ## Урок 4: Відсутність і виправна помилка — це значення
 
 `Option<T>` — це або `Some(value)`, або `None`. Використовуйте його, коли значення може законно бути відсутнім. `Result<T, E>` — це або `Ok(value)`, або `Err(error)`; використовуйте його, коли операція може завершитися помилкою, а викликач має відреагувати.
 
-```rust
+```rust run
 fn find_name(found: bool) -> Option<&'static str> {
     if found { Some("Ada") } else { None }
 }
@@ -71,6 +81,10 @@ fn find_name(found: bool) -> Option<&'static str> {
 fn parse_count(text: &str) -> Result<u32, std::num::ParseIntError> {
     text.parse::<u32>()
 }
+
+println!("{:?}", find_name(true));
+println!("{:?}", parse_count("42"));
+println!("{:?}", parse_count("forty-two"));
 ```
 
 Використовуйте `match`, щоб обробити обидва результати. Оператор `?` повертає помилку раніше з функції, яка має сумісний тип повернення Result. Уникайте `unwrap` для звичайного введення користувача, оскільки він панікує на None або Err.
@@ -79,7 +93,7 @@ fn parse_count(text: &str) -> Result<u32, std::num::ParseIntError> {
 
 **Newtype** — це кортежна структура з одним полем. Вона обгортає наявний тип і дає йому окрему ідентичність. `UserId(u32)` і `ProductId(u32)` обидва містять `u32`, але це різні типи, тому компілятор не дасть їх переплутати.
 
-```rust
+```rust run
 struct UserId(u32);
 struct ProductId(u32);
 

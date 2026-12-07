@@ -24,7 +24,7 @@ Ownership is Rust's way of deciding who is responsible for cleaning up a value. 
 
 Simple fixed-size values such as `i32` implement `Copy`, so assignment makes an independent copy:
 
-```rust
+```rust run
 let first = 5;
 let second = first;
 println!("{first}");
@@ -32,7 +32,7 @@ println!("{first}");
 
 `String` owns heap data. Assigning it moves ownership instead of making an implicit expensive copy:
 
-```rust
+```rust run
 let first = String::from("hello");
 let second = first;
 // println!("{first}"); // not allowed: first was moved
@@ -45,7 +45,7 @@ Use `.clone()` when you intentionally need a separate owned copy.
 
 A **reference** lets a function use a value without owning it. `&T` is an immutable reference; it allows reading but not changing the borrowed value.
 
-```rust
+```rust run
 fn length_of(text: &String) -> usize {
     text.len()
 }
@@ -57,13 +57,14 @@ println!("{name} has {length} letters");
 
 A mutable reference uses `&mut T`. Both the binding and the reference must be marked mutable.
 
-```rust
+```rust run
 fn add_mark(text: &mut String) {
     text.push('!');
 }
 
 let mut message = String::from("Ready");
 add_mark(&mut message);
+println!("{message}");
 ```
 
 ## Lesson 3: The borrowing rules
@@ -76,7 +77,7 @@ This rule prevents one part of a program from changing data while another part a
 
 A **slice** is a reference to a contiguous part of a collection. A string slice has type `&str`; it borrows text instead of owning it.
 
-```rust
+```rust run
 fn first_word(text: &str) -> &str {
     for (index, byte) in text.bytes().enumerate() {
         if byte == b' ' {
@@ -85,6 +86,8 @@ fn first_word(text: &str) -> &str {
     }
     &text[..]
 }
+
+println!("{}", first_word("hello world"));
 ```
 
 String literals have type `&str`. Prefer a `&str` function parameter when the function only needs to read text: it accepts both string slices and references to `String`. For example, `length_of` from Lesson 2 is better written as `fn length_of(text: &str) -> usize`: it still accepts `&name`, and it now also accepts a literal such as `length_of("Ada")`.
@@ -93,7 +96,7 @@ String literals have type `&str`. Prefer a `&str` function parameter when the fu
 
 Lesson 1 said a value is dropped when its owner leaves scope. A type can decide what that cleanup does by implementing the `Drop` trait. Rust then calls its `drop` method automatically, so files are closed, memory is freed, and locks are released without a cleanup call anywhere in your code. Tying a resource to the lifetime of the value that owns it is sometimes called **RAII**.
 
-```rust
+```rust run
 struct Guard(&'static str);
 
 impl Drop for Guard {

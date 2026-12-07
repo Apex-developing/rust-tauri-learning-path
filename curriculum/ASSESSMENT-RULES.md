@@ -2,7 +2,7 @@
 
 ## Quiz model
 
-Every assessment is multiple-choice. A question has one correct option (`select: single`) or two or more correct options (`select: multiple`). There are no typed answers, code runners, timers, streak penalties, or AI grading in the MVP.
+Every assessment is multiple-choice. A question has one correct option (`select: single`) or two or more correct options (`select: multiple`). There are no typed answers, timers, streak penalties, or AI grading in the MVP, and grading never executes code. Lessons may offer optional Run buttons on `rust run` snippets (see `MODULE-FORMAT.md`); they are practice only and never change a score or a module's completion.
 
 ## Exact-match grading
 

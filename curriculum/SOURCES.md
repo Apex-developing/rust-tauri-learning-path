@@ -48,3 +48,4 @@ All content must be derived from the official documentation below. Links are del
 - TypeScript syntax and browser-facing TypeScript guidance must be supported by the official TypeScript Handbook.
 - Serde is the exception needed to explain Rust/Tauri data serialization; use only its official documentation.
 - Third-party blog posts, tutorials, Stack Overflow answers, and model-generated claims are not acceptable instructional sources.
+- Rust Playground (`play.rust-lang.org`), an official Rust Project service, only compiles and runs learner-edited snippets behind Run buttons. It is not an instructional source, and no lesson claim may rely on it.

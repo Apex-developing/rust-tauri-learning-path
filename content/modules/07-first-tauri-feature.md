@@ -105,7 +105,7 @@ A Tauri command can return strings, numbers, objects, or `Result<T, E>`, and the
 
 A Tauri app is not created with one huge function call. It is assembled with a **builder**: start from defaults, call one method for each thing you want to configure, and finish with a last call. Each configuring method takes the builder and returns it, so the calls chain. The Rust API Guidelines recommend this pattern when a value has many optional settings. Here is a small builder you can read and run:
 
-```rust
+```rust run
 struct Window {
     title: String,
     width: u32,

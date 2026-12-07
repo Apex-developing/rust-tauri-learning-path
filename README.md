@@ -20,6 +20,20 @@ npm install
 npm run dev
 ```
 
+## Content checks
+
+```bash
+npm run validate      # front matter, quiz blocks, source IDs, EN/UK parity
+npm run check:rust    # compiles every ```rust lesson snippet; runs every `rust run` snippet
+npm run check:tauri   # compiles snippets that use the tauri crate (needs the Tauri system dependencies)
+```
+
+`npm run build` runs `validate`. All three run in CI on every pull request.
+
+## Run buttons
+
+Snippets written as ` ```rust run ` become editable and get a Run button. Running sends the code to [Rust Playground](https://play.rust-lang.org) (`play.rust-lang.org`), so it needs an internet connection; the app warns when it is offline and the rest of the lesson keeps working. Run is practice only: it never affects quiz scores or module completion.
+
 ## Production build and GitHub Pages
 
 ```bash
