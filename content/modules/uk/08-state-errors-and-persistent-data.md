@@ -5,7 +5,7 @@ title: "Стан, помилки та постійні дані"
 description: "Розрізняйте стан фронтенду та бекенду, повертайте корисні помилки та зберігайте невеликі дані застосунку."
 estimated_minutes: 40
 prerequisites: ["07"]
-source_ids: ["TAURI-STATE", "TAURI-STORE", "RUST-BOOK-CH09"]
+source_ids: ["TAURI-STATE", "TAURI-STORE", "RUST-BOOK-CH09", "RUST-BOOK-DROP"]
 quiz:
   required_score: 100
   question_count: 12
@@ -53,6 +53,8 @@ pub fn run() {
 ```
 
 `Mutex` потрібен, бо кілька команд можуть виконуватися одночасно; він дозволяє лише одній з них змінювати лічильник у певний момент. Якщо запросити тип стану, який ніколи не було зареєстровано, застосунок збійне під час виконання команди, а не під час компіляції.
+
+`state.counter.lock()` повертає guard (`MutexGuard`). Поки ця змінна-guard існує, м'ютекс залишається заблокованим, а реалізація `Drop` для guard розблоковує його, коли змінна залишає область видимості. Тому в коді ніколи немає виклику методу `unlock`.
 
 Фронтенд може запитати в бекенду значення або запустити команду, що його змінює, але сам стан живе в Rust, коли він є частиною спільної логіки застосунку.
 
@@ -392,3 +394,4 @@ source_ids: ["TAURI-STATE", "TAURI-STORE", "RUST-BOOK-CH09"]
 - [Tauri v2 — Керування станом](https://v2.tauri.app/develop/state-management/)
 - [Tauri v2 — Плагін Store](https://v2.tauri.app/plugin/store/)
 - [Мова програмування Rust — Обробка помилок](https://doc.rust-lang.org/book/ch09-00-error-handling.html)
+- [Мова програмування Rust — Виконання коду під час очищення за допомогою трейта Drop](https://doc.rust-lang.org/stable/book/ch15-03-drop.html)

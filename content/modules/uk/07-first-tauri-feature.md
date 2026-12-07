@@ -5,10 +5,10 @@ title: "Перша функція Tauri: з фронтенду до Rust"
 description: "Викликайте команду Rust з фронтенду, передавайте типізовані дані та показуйте результат."
 estimated_minutes: 35
 prerequisites: ["06"]
-source_ids: ["TAURI-CALL-RUST", "SERDE-OVERVIEW"]
+source_ids: ["TAURI-CALL-RUST", "SERDE-OVERVIEW", "RUST-API-BUILDER"]
 quiz:
   required_score: 100
-  question_count: 12
+  question_count: 14
   passing_rule: exact-match
 ---
 
@@ -100,6 +100,72 @@ fn login(user: String, password: String) -> Result<String, String> {
 ### Запам'ятайте
 
 Команда Tauri може повертати рядки, числа, об'єкти або `Result<T, E>`, а фронтенд отримує цей результат через `await invoke(...)`.
+
+## Урок 4: Застосунок збирається за допомогою білдера
+
+Застосунок Tauri створюється не одним величезним викликом функції. Його збирають за допомогою **білдера** (builder): починають зі значень за замовчуванням, викликають по одному методу для кожного налаштування й завершують останнім викликом. Кожен метод налаштування приймає білдер і повертає його, тож виклики утворюють ланцюжок. Rust API Guidelines радять цей патерн, коли значення має багато необов'язкових параметрів. Ось невеликий білдер, який можна прочитати й запустити:
+
+```rust
+struct Window {
+    title: String,
+    width: u32,
+    height: u32,
+}
+
+struct WindowBuilder {
+    title: String,
+    width: u32,
+    height: u32,
+}
+
+impl WindowBuilder {
+    fn new() -> Self {
+        WindowBuilder { title: String::from("Untitled"), width: 800, height: 600 }
+    }
+
+    fn title(mut self, title: &str) -> Self {
+        self.title = title.to_string();
+        self
+    }
+
+    fn size(mut self, width: u32, height: u32) -> Self {
+        self.width = width;
+        self.height = height;
+        self
+    }
+
+    fn build(self) -> Window {
+        Window { title: self.title, width: self.width, height: self.height }
+    }
+}
+
+fn main() {
+    let window = WindowBuilder::new().title("Notes").size(1024, 768).build();
+    println!("{} ({}x{})", window.title, window.width, window.height);
+}
+```
+
+Власний білдер Tauri працює так само. Саме тут реєструється функція з `#[tauri::command]` з Уроку 1:
+
+```rust
+#[tauri::command]
+fn greet(name: String) -> String {
+    format!("Hello, {name}!")
+}
+
+pub fn run() {
+    tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![greet])
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
+}
+```
+
+`invoke_handler` приймає список команд, створений `tauri::generate_handler!`. Враховується лише останній виклик `invoke_handler`, тож перелічуйте всі команди в одному `generate_handler!`, наприклад `generate_handler![greet, login]`.
+
+### Запам'ятайте
+
+Білдер починає зі значень за замовчуванням, додає налаштування ланцюжком викликів методів і завершується останнім викликом. Реєструйте всі команди Tauri в одному `generate_handler!`, який передається в `invoke_handler`.
 
 ## Перевірте своє розуміння
 
@@ -379,13 +445,61 @@ lesson_anchor: 'урок-3-команди-можуть-повертати-зна
 source_ids: ['TAURI-CALL-RUST', 'SERDE-OVERVIEW']
 ```
 
+```quiz
+id: "07-q13"
+type: multiple-choice
+prompt: "Що зазвичай повертає метод білдера, який задає одну опцію, щоб виклики можна було з'єднувати в ланцюжок?"
+select: single
+options:
+  - id: a
+    text: "Нічого, тобто `()`"
+    correct: false
+  - id: b
+    text: "Готове значення після кожного виклику"
+    correct: false
+  - id: c
+    text: "Сам білдер, зазвичай записаний як `Self`"
+    correct: true
+  - id: d
+    text: "Назву CSS-класу"
+    correct: false
+explanation: "Методи-налаштування приймають білдер і повертають його, що дає змогу писати `.title(...).size(...)`. Завершальний метод, як-от `build` або `run`, видає результат."
+lesson_anchor: "урок-4-застосунок-збирається-за-допомогою-білдера"
+source_ids: ["RUST-API-BUILDER"]
+```
+
+```quiz
+id: "07-q14"
+type: multiple-choice
+prompt: "Які твердження про реєстрацію команд Tauri правильні?"
+select: multiple
+options:
+  - id: a
+    text: "Команди перелічуються в `tauri::generate_handler![...]` і передаються в `invoke_handler`."
+    correct: true
+  - id: b
+    text: "Використовується лише останній виклик `invoke_handler`, тож усі команди мають бути в одному `generate_handler!`."
+    correct: true
+  - id: c
+    text: "Функцію з `#[tauri::command]` можна викликати з фронтенду, навіть якщо її ніколи не зареєстровано."
+    correct: false
+  - id: d
+    text: "Кожна команда потребує власного окремого виклику `invoke_handler`."
+    correct: false
+explanation: "Реєстрація відбувається в білдері через один `invoke_handler(tauri::generate_handler![...])`. Оскільки враховується лише останній виклик, другий `invoke_handler` замінив би перший."
+lesson_anchor: "урок-4-застосунок-збирається-за-допомогою-білдера"
+source_ids: ["RUST-API-BUILDER"]
+```
+
 ## Що ви можете робити зараз
 
 - Викликати команду Rust з фронтенду TypeScript за допомогою `invoke`.
 - Передавати JSON-сумісні аргументи та читати їх як типізовані значення Rust.
 - Повертати дані або `Result<T, E>` з команди та обробляти результат в інтерфейсі.
+- Розпізнавати патерн «білдер» і реєструвати команди через `invoke_handler`.
 
 ## Джерела
 
 - [Tauri v2 — Виклик Rust з фронтенду](https://v2.tauri.app/develop/calling-rust/)
 - [Serde — Огляд](https://serde.rs/)
+- [Rust API Guidelines — Білдери полегшують створення складних значень](https://rust-lang.github.io/api-guidelines/type-safety.html#builders-enable-construction-of-complex-values-c-builder)

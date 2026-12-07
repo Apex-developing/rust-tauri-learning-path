@@ -68,6 +68,24 @@ export const SOURCE_REGISTRY: Record<string, SourceLink> = {
     label_uk: 'Мова програмування Rust — Автоматизовані тести',
     url: 'https://doc.rust-lang.org/stable/book/ch11-00-testing.html'
   },
+  'RUST-BOOK-DROP': {
+    id: 'RUST-BOOK-DROP',
+    label: 'The Rust Programming Language — Running Code on Cleanup with the Drop Trait',
+    label_uk: 'Мова програмування Rust — Виконання коду під час очищення за допомогою трейта Drop',
+    url: 'https://doc.rust-lang.org/stable/book/ch15-03-drop.html'
+  },
+  'RUST-BOOK-ADV-TYPES': {
+    id: 'RUST-BOOK-ADV-TYPES',
+    label: 'The Rust Programming Language — Advanced Types',
+    label_uk: 'Мова програмування Rust — Просунуті типи',
+    url: 'https://doc.rust-lang.org/stable/book/ch20-03-advanced-types.html'
+  },
+  'RUST-API-BUILDER': {
+    id: 'RUST-API-BUILDER',
+    label: 'Rust API Guidelines — Builders enable construction of complex values',
+    label_uk: 'Rust API Guidelines — Білдери полегшують створення складних значень',
+    url: 'https://rust-lang.github.io/api-guidelines/type-safety.html#builders-enable-construction-of-complex-values-c-builder'
+  },
   'CARGO-FIRST': {
     id: 'CARGO-FIRST',
     label: 'The Cargo Book — Getting Started',

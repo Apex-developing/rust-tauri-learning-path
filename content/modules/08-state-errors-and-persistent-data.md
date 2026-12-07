@@ -5,7 +5,7 @@ title: "State, Errors, and Persistent Data"
 description: "Distinguish frontend and backend state, return useful errors, and persist small application data."
 estimated_minutes: 40
 prerequisites: ["07"]
-source_ids: ["TAURI-STATE", "TAURI-STORE", "RUST-BOOK-CH09"]
+source_ids: ["TAURI-STATE", "TAURI-STORE", "RUST-BOOK-CH09", "RUST-BOOK-DROP"]
 quiz:
   required_score: 100
   question_count: 12
@@ -53,6 +53,8 @@ pub fn run() {
 ```
 
 The `Mutex` is there because several commands may run at the same time; it lets only one of them change the counter at once. If you ask for a state type that was never registered, the app fails when the command runs, not when it compiles.
+
+`state.counter.lock()` returns a guard (`MutexGuard`). The mutex stays locked while that guard variable exists, and the guard's `Drop` implementation unlocks it when the variable leaves scope. That is why the code never calls an `unlock` method.
 
 The frontend can ask the backend for a value or trigger a command that changes it, but the state itself lives in Rust when it is part of the app's shared logic.
 
@@ -392,3 +394,4 @@ source_ids: ["TAURI-STATE", "TAURI-STORE", "RUST-BOOK-CH09"]
 - [Tauri v2 — State Management](https://v2.tauri.app/develop/state-management/)
 - [Tauri v2 — Store Plugin](https://v2.tauri.app/plugin/store/)
 - [The Rust Programming Language — Error Handling](https://doc.rust-lang.org/book/ch09-00-error-handling.html)
+- [The Rust Programming Language — Running Code on Cleanup with the Drop Trait](https://doc.rust-lang.org/stable/book/ch15-03-drop.html)

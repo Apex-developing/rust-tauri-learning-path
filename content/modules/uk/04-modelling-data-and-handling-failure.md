@@ -5,10 +5,10 @@ title: "Моделювання даних та обробка помилок"
 description: "Використовуйте структури, переліки, зіставлення зі зразком, колекції, Option та Result."
 estimated_minutes: 60
 prerequisites: ["03"]
-source_ids: ["RUST-BOOK-CH05", "RUST-BOOK-CH06", "RUST-BOOK-CH08", "RUST-BOOK-CH09"]
+source_ids: ["RUST-BOOK-CH05", "RUST-BOOK-CH06", "RUST-BOOK-CH08", "RUST-BOOK-CH09", "RUST-BOOK-ADV-TYPES"]
 quiz:
   required_score: 100
-  question_count: 14
+  question_count: 16
   passing_rule: exact-match
 ---
 
@@ -74,6 +74,30 @@ fn parse_count(text: &str) -> Result<u32, std::num::ParseIntError> {
 ```
 
 Використовуйте `match`, щоб обробити обидва результати. Оператор `?` повертає помилку раніше з функції, яка має сумісний тип повернення Result. Уникайте `unwrap` для звичайного введення користувача, оскільки він панікує на None або Err.
+
+## Урок 5: Newtype дає простому значенню власний тип
+
+**Newtype** — це кортежна структура з одним полем. Вона обгортає наявний тип і дає йому окрему ідентичність. `UserId(u32)` і `ProductId(u32)` обидва містять `u32`, але це різні типи, тому компілятор не дасть їх переплутати.
+
+```rust
+struct UserId(u32);
+struct ProductId(u32);
+
+fn show_user(id: UserId) {
+    println!("user #{}", id.0);
+}
+
+fn main() {
+    let user = UserId(7);
+    let product = ProductId(7);
+
+    show_user(user);
+    // show_user(product); // error: expected `UserId`, found `ProductId`
+    println!("product #{}", product.0);
+}
+```
+
+Створюйте значення, викликаючи ім'я структури як функцію, а обгорнуте значення читайте через `.0`. Newtype відрізняється від псевдоніма типу, як-от `type UserId = u32;`, який лише дає друге ім'я тому самому типу й не запобігає плутанині. Rust Book називає типовим застосуванням цього патерну запобігання плутанині значень і позначення одиниць виміру, наприклад метрів і міліметрів.
 
 ## Перевірте своє розуміння
 
@@ -396,11 +420,58 @@ lesson_anchor: "урок-4-відсутність-і-виправна-помил
 source_ids: ["RUST-BOOK-CH05", "RUST-BOOK-CH06", "RUST-BOOK-CH09"]
 ```
 
+```quiz
+id: "04-q15"
+type: multiple-choice
+prompt: "Що створює `struct UserId(u32);`?"
+select: single
+options:
+  - id: a
+    text: "Псевдонім типу, який компілятор вважає цілком таким самим, як `u32`"
+    correct: false
+  - id: b
+    text: "Новий enum з одним варіантом"
+    correct: false
+  - id: c
+    text: "Newtype: окремий тип, що обгортає один `u32`"
+    correct: true
+  - id: d
+    text: "Трейт з одним методом"
+    correct: false
+explanation: "Кортежна структура з одним полем обгортає наявний тип у новий, окремий тип. Псевдонім `type UserId = u32;` не був би окремим типом."
+lesson_anchor: "урок-5-newtype-дає-простому-значенню-власний-тип"
+source_ids: ["RUST-BOOK-ADV-TYPES"]
+```
+
+```quiz
+id: "04-q16"
+type: multiple-choice
+prompt: "Навіщо використовувати окремі newtype `UserId(u32)` і `ProductId(u32)` замість простого `u32` для обох?"
+select: single
+options:
+  - id: a
+    text: "Компілятор відхиляє передачу `ProductId` туди, де очікується `UserId`."
+    correct: true
+  - id: b
+    text: "Rust не може зберігати `u32` безпосередньо в параметрі функції."
+    correct: false
+  - id: c
+    text: "Newtype можуть містити від'ємні числа, а `u32` ні."
+    correct: false
+  - id: d
+    text: "Два прості значення `u32` ніколи не можна порівняти."
+    correct: false
+explanation: "Кожен newtype — окремий тип, тож їх переплутати — помилка під час компіляції. Прості значення `u32` непомітно були б взаємозамінними."
+lesson_anchor: "урок-5-newtype-дає-простому-значенню-власний-тип"
+source_ids: ["RUST-BOOK-ADV-TYPES"]
+```
+
 ## Що ви можете робити зараз
 
 - Обирати структури для пов'язаних полів і переліки для альтернатив.
 - Використовувати Vec і HashMap для колекцій з різними призначеннями.
 - Представляти відсутність через Option і виправну помилку через Result.
+- Обгорнути просте значення в newtype, щоб різні види значень не можна було переплутати.
 
 ## Джерела
 
@@ -408,3 +479,4 @@ source_ids: ["RUST-BOOK-CH05", "RUST-BOOK-CH06", "RUST-BOOK-CH09"]
 - [Мова програмування Rust — Переліки та зіставлення зі зразком](https://doc.rust-lang.org/stable/book/ch06-00-enums.html)
 - [Мова програмування Rust — Поширені колекції](https://doc.rust-lang.org/stable/book/ch08-00-common-collections.html)
 - [Мова програмування Rust — Обробка помилок](https://doc.rust-lang.org/stable/book/ch09-00-error-handling.html)
+- [Мова програмування Rust — Просунуті типи](https://doc.rust-lang.org/stable/book/ch20-03-advanced-types.html)

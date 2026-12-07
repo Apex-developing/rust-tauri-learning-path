@@ -5,10 +5,10 @@ title: "Modelling Data and Handling Failure"
 description: "Use structs, enums, pattern matching, collections, Option, and Result."
 estimated_minutes: 60
 prerequisites: ["03"]
-source_ids: ["RUST-BOOK-CH05", "RUST-BOOK-CH06", "RUST-BOOK-CH08", "RUST-BOOK-CH09"]
+source_ids: ["RUST-BOOK-CH05", "RUST-BOOK-CH06", "RUST-BOOK-CH08", "RUST-BOOK-CH09", "RUST-BOOK-ADV-TYPES"]
 quiz:
   required_score: 100
-  question_count: 14
+  question_count: 16
   passing_rule: exact-match
 ---
 
@@ -74,6 +74,30 @@ fn parse_count(text: &str) -> Result<u32, std::num::ParseIntError> {
 ```
 
 Use `match` to handle both outcomes. The `?` operator returns an error early from a function that has a compatible Result return type. Avoid `unwrap` for normal user input because it panics on None or Err.
+
+## Lesson 5: Newtypes give a plain value its own type
+
+A **newtype** is a tuple struct with a single field. It wraps an existing type and gives it a separate identity. `UserId(u32)` and `ProductId(u32)` both hold a `u32`, but they are different types, so the compiler will not let you mix them up.
+
+```rust
+struct UserId(u32);
+struct ProductId(u32);
+
+fn show_user(id: UserId) {
+    println!("user #{}", id.0);
+}
+
+fn main() {
+    let user = UserId(7);
+    let product = ProductId(7);
+
+    show_user(user);
+    // show_user(product); // error: expected `UserId`, found `ProductId`
+    println!("product #{}", product.0);
+}
+```
+
+Create a value by calling the struct name like a function, and read the wrapped value with `.0`. A newtype is different from a type alias such as `type UserId = u32;`, which only gives a second name to the same type and prevents no mix-ups. The Rust Book names keeping values from being confused and marking units, such as meters versus millimeters, as typical uses of the pattern.
 
 ## Check your understanding
 
@@ -396,11 +420,58 @@ lesson_anchor: "lesson-4-absence-and-recoverable-failure-are-values"
 source_ids: ["RUST-BOOK-CH05", "RUST-BOOK-CH06", "RUST-BOOK-CH09"]
 ```
 
+```quiz
+id: "04-q15"
+type: multiple-choice
+prompt: "What does `struct UserId(u32);` create?"
+select: single
+options:
+  - id: a
+    text: "A type alias that the compiler treats exactly like `u32`"
+    correct: false
+  - id: b
+    text: "A new enum with one variant"
+    correct: false
+  - id: c
+    text: "A newtype: a distinct type that wraps one `u32`"
+    correct: true
+  - id: d
+    text: "A trait with one method"
+    correct: false
+explanation: "A tuple struct with one field wraps an existing type in a new, distinct type. A type alias such as `type UserId = u32;` would not be distinct."
+lesson_anchor: "lesson-5-newtypes-give-a-plain-value-its-own-type"
+source_ids: ["RUST-BOOK-ADV-TYPES"]
+```
+
+```quiz
+id: "04-q16"
+type: multiple-choice
+prompt: "Why use separate newtypes `UserId(u32)` and `ProductId(u32)` instead of plain `u32` for both?"
+select: single
+options:
+  - id: a
+    text: "The compiler rejects passing a `ProductId` where a `UserId` is expected."
+    correct: true
+  - id: b
+    text: "Rust cannot store a `u32` directly in a function parameter."
+    correct: false
+  - id: c
+    text: "Newtypes can hold negative numbers while `u32` cannot."
+    correct: false
+  - id: d
+    text: "Two plain `u32` values can never be compared."
+    correct: false
+explanation: "Each newtype is its own type, so mixing them up is a compile-time error. Plain `u32` values would silently be interchangeable."
+lesson_anchor: "lesson-5-newtypes-give-a-plain-value-its-own-type"
+source_ids: ["RUST-BOOK-ADV-TYPES"]
+```
+
 ## What you can do now
 
 - Choose structs for related fields and enums for alternatives.
 - Use Vec and HashMap for collections with different purposes.
 - Represent absence with Option and recoverable failure with Result.
+- Wrap a plain value in a newtype so different kinds of values cannot be mixed up.
 
 ## Sources
 
@@ -408,3 +479,4 @@ source_ids: ["RUST-BOOK-CH05", "RUST-BOOK-CH06", "RUST-BOOK-CH09"]
 - [The Rust Programming Language — Enums and Pattern Matching](https://doc.rust-lang.org/stable/book/ch06-00-enums.html)
 - [The Rust Programming Language — Common Collections](https://doc.rust-lang.org/stable/book/ch08-00-common-collections.html)
 - [The Rust Programming Language — Error Handling](https://doc.rust-lang.org/stable/book/ch09-00-error-handling.html)
+- [The Rust Programming Language — Advanced Types](https://doc.rust-lang.org/stable/book/ch20-03-advanced-types.html)
