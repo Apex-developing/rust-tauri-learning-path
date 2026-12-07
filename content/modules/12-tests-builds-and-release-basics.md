@@ -22,7 +22,7 @@ By the end of this module, you can explain how Rust tests help prevent regressio
 
 Rust has a built-in test runner. You can write unit tests in the same module as the code you are testing and run them with `cargo test`.
 
-```rust
+```rust run
 #[cfg(test)]
 mod tests {
     use super::*;

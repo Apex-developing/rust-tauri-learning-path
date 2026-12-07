@@ -32,7 +32,20 @@ export const UI_TEXT = {
     moduleProgress: '{completed}/{total}',
     status: 'Status',
     continue: 'Continue',
-    language: 'Language'
+    language: 'Language',
+    run: 'Run',
+    running: 'Running…',
+    resetCode: 'Reset',
+    editableCode: 'Editable Rust code',
+    runFinished: 'Finished',
+    runFailed: 'Did not succeed',
+    runNoOutput: 'The program finished without printing anything.',
+    runPrivacy: 'You can edit this code. When you press Run, it is sent to play.rust-lang.org to be compiled and run.',
+    runOffline: 'Running code needs an internet connection. Check your connection, then try again. The lesson itself still works offline.',
+    runNetworkError: 'Could not reach Rust Playground. Check your internet connection and try again.',
+    runTimeoutError: 'Rust Playground did not answer in time. Check your connection and try again.',
+    runBusyError: 'Rust Playground is busy right now. Wait a moment and try again.',
+    runUnexpectedError: 'Rust Playground returned an unexpected answer. Try again in a moment.'
   },
   uk: {
     course: 'Курс',
@@ -63,7 +76,20 @@ export const UI_TEXT = {
     moduleProgress: '{completed}/{total}',
     status: 'Статус',
     continue: 'Продовжити',
-    language: 'Мова'
+    language: 'Мова',
+    run: 'Запустити',
+    running: 'Виконується…',
+    resetCode: 'Скинути',
+    editableCode: 'Код Rust, який можна редагувати',
+    runFinished: 'Завершено',
+    runFailed: 'Не вдалося',
+    runNoOutput: 'Програма завершилася, нічого не вивівши.',
+    runPrivacy: 'Цей код можна редагувати. Коли ви натискаєте «Запустити», він надсилається на play.rust-lang.org для компіляції та виконання.',
+    runOffline: 'Для запуску коду потрібне з\'єднання з інтернетом. Перевірте з\'єднання й спробуйте ще раз. Сам урок працює й без нього.',
+    runNetworkError: 'Не вдалося зв\'язатися з Rust Playground. Перевірте з\'єднання з інтернетом і спробуйте ще раз.',
+    runTimeoutError: 'Rust Playground не відповів вчасно. Перевірте з\'єднання й спробуйте ще раз.',
+    runBusyError: 'Rust Playground зараз перевантажений. Зачекайте трохи й спробуйте ще раз.',
+    runUnexpectedError: 'Rust Playground повернув неочікувану відповідь. Спробуйте ще раз за мить.'
   }
 } as const;
 

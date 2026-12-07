@@ -5,10 +5,10 @@ title: "First Tauri Feature: Frontend to Rust"
 description: "Call a Rust command from the frontend, pass typed data, and display a result."
 estimated_minutes: 35
 prerequisites: ["06"]
-source_ids: ["TAURI-CALL-RUST", "SERDE-OVERVIEW"]
+source_ids: ["TAURI-CALL-RUST", "SERDE-OVERVIEW", "RUST-API-BUILDER"]
 quiz:
   required_score: 100
-  question_count: 12
+  question_count: 14
   passing_rule: exact-match
 ---
 
@@ -100,6 +100,72 @@ The return value and the error type must be serializable. In simple cases, `Stri
 ### Remember
 
 A Tauri command can return strings, numbers, objects, or `Result<T, E>`, and the frontend receives that result through `await invoke(...)`.
+
+## Lesson 4: The app is assembled with a builder
+
+A Tauri app is not created with one huge function call. It is assembled with a **builder**: start from defaults, call one method for each thing you want to configure, and finish with a last call. Each configuring method takes the builder and returns it, so the calls chain. The Rust API Guidelines recommend this pattern when a value has many optional settings. Here is a small builder you can read and run:
+
+```rust run
+struct Window {
+    title: String,
+    width: u32,
+    height: u32,
+}
+
+struct WindowBuilder {
+    title: String,
+    width: u32,
+    height: u32,
+}
+
+impl WindowBuilder {
+    fn new() -> Self {
+        WindowBuilder { title: String::from("Untitled"), width: 800, height: 600 }
+    }
+
+    fn title(mut self, title: &str) -> Self {
+        self.title = title.to_string();
+        self
+    }
+
+    fn size(mut self, width: u32, height: u32) -> Self {
+        self.width = width;
+        self.height = height;
+        self
+    }
+
+    fn build(self) -> Window {
+        Window { title: self.title, width: self.width, height: self.height }
+    }
+}
+
+fn main() {
+    let window = WindowBuilder::new().title("Notes").size(1024, 768).build();
+    println!("{} ({}x{})", window.title, window.width, window.height);
+}
+```
+
+Tauri's own builder works the same way. This is where the `#[tauri::command]` function from Lesson 1 is registered:
+
+```rust
+#[tauri::command]
+fn greet(name: String) -> String {
+    format!("Hello, {name}!")
+}
+
+pub fn run() {
+    tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![greet])
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
+}
+```
+
+`invoke_handler` takes the list of commands produced by `tauri::generate_handler!`. Only the last `invoke_handler` call counts, so list every command in one `generate_handler!`, for example `generate_handler![greet, login]`.
+
+### Remember
+
+A builder starts with defaults, adds settings through chained method calls, and ends with a final call. Register all Tauri commands in one `generate_handler!` passed to `invoke_handler`.
 
 ## Check your understanding
 
@@ -379,13 +445,61 @@ lesson_anchor: 'lesson-3-commands-can-return-values-and-errors'
 source_ids: ['TAURI-CALL-RUST', 'SERDE-OVERVIEW']
 ```
 
+```quiz
+id: "07-q13"
+type: multiple-choice
+prompt: "In a builder, what does a method that sets one option usually return so that calls can be chained?"
+select: single
+options:
+  - id: a
+    text: "Nothing, written as `()`"
+    correct: false
+  - id: b
+    text: "The finished value, after every single call"
+    correct: false
+  - id: c
+    text: "The builder itself, usually written as `Self`"
+    correct: true
+  - id: d
+    text: "A CSS class name"
+    correct: false
+explanation: "Setter methods take the builder and return it, which lets you write `.title(...).size(...)`. A final method such as `build` or `run` produces the result."
+lesson_anchor: "lesson-4-the-app-is-assembled-with-a-builder"
+source_ids: ["RUST-API-BUILDER"]
+```
+
+```quiz
+id: "07-q14"
+type: multiple-choice
+prompt: "Which statements about registering Tauri commands are correct?"
+select: multiple
+options:
+  - id: a
+    text: "The commands are listed in `tauri::generate_handler![...]` and passed to `invoke_handler`."
+    correct: true
+  - id: b
+    text: "Only the last `invoke_handler` call is used, so all commands belong in one `generate_handler!`."
+    correct: true
+  - id: c
+    text: "A function with `#[tauri::command]` can be called from the frontend even if it is never registered."
+    correct: false
+  - id: d
+    text: "Each command needs its own separate `invoke_handler` call."
+    correct: false
+explanation: "Registration happens on the builder through one `invoke_handler(tauri::generate_handler![...])`. Because only the last call counts, a second `invoke_handler` would replace the first."
+lesson_anchor: "lesson-4-the-app-is-assembled-with-a-builder"
+source_ids: ["RUST-API-BUILDER"]
+```
+
 ## What you can do now
 
 - Invoke a Rust command from a TypeScript frontend with `invoke`.
 - Pass JSON-compatible arguments and read them as typed Rust values.
 - Return data or `Result<T, E>` from a command and handle the result in the UI.
+- Recognise the builder pattern and register commands with `invoke_handler`.
 
 ## Sources
 
 - [Tauri v2 — Calling Rust from the Frontend](https://v2.tauri.app/develop/calling-rust/)
 - [Serde — Overview](https://serde.rs/)
+- [Rust API Guidelines — Builders enable construction of complex values](https://rust-lang.github.io/api-guidelines/type-safety.html#builders-enable-construction-of-complex-values-c-builder)

@@ -28,9 +28,10 @@ let language = "Rust";
 
 Bindings are immutable by default. This does not mean Rust values can never change; it means that this particular binding cannot be assigned a new value. Add `mut` only when the binding needs to be reassigned.
 
-```rust
+```rust run
 let mut score = 0;
 score = score + 1;
+println!("{score}");
 ```
 
 `const` defines a value that is always immutable, requires a type annotation, and must be initialized with a constant expression. Shadowing is different from mutation: writing a new `let` with the same name creates a new binding and may change its type.
@@ -45,37 +46,44 @@ Rust is statically typed: the compiler must know the type of every value at comp
 
 Common scalar types are integers (`i32`, `u32`), floating-point numbers (`f64`, `f32`), booleans (`bool`), and Unicode scalar values (`char`). A `char` uses single quotes, while a string literal uses double quotes.
 
-```rust
+```rust run
 let count: u32 = 3;
 let price = 4.5; // f64 by default
 let ready: bool = true;
 let icon: char = '✓';
 let label = "Start";
+println!("{count} {price} {ready} {icon} {label}");
 ```
 
 Tuples group values that may have different types. Arrays have a fixed length and each element has the same type.
 
-```rust
+```rust run
 let item = ("book", 12);
 let weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+println!("{} costs {}", item.0, item.1);
+println!("{}", weekdays[0]);
 ```
 
 ## Lesson 3: Functions and expressions
 
 Functions are declared with `fn`. Parameters must have types. A function's return type comes after `->` when it returns a value.
 
-```rust
+```rust run
 fn double(value: i32) -> i32 {
     value * 2
 }
+
+println!("{}", double(21));
 ```
 
 The last expression in a block is returned when it has no semicolon. Adding a semicolon turns it into a statement and changes this behavior.
 
-```rust
+```rust run
 fn label(is_ready: bool) -> &'static str {
     if is_ready { "Ready" } else { "Waiting" }
 }
+
+println!("{}", label(true));
 ```
 
 A function that returns a string slice (`&str`) without taking any reference as input must say how long the returned text is valid. String literals are stored in the program itself, so they are valid for the whole run: `&'static str`. You will meet lifetimes properly later; for now, remember that a bare `-> &str` with no reference parameters does not compile.
@@ -84,14 +92,15 @@ A function that returns a string slice (`&str`) without taking any reference as 
 
 An `if` condition must evaluate to a `bool`. Because `if` is an expression, its branches can produce a value of the same type.
 
-```rust
+```rust run
 let score = 12;
 let message = if score >= 10 { "Passed" } else { "Try again" };
+println!("{message}");
 ```
 
 Use `loop` for repetition until you explicitly stop it, `while` while a condition stays true, and `for` to visit each value in an iterator or range.
 
-```rust
+```rust run
 for number in 1..=3 {
     println!("{number}");
 }

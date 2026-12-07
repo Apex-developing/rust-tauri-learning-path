@@ -90,7 +90,8 @@ source_ids: ["RUST-BOOK-CH03"]
 - Start every module with exactly one concrete learner goal.
 - Present one new idea per lesson section; avoid unexplained jargon.
 - Every code sample must be syntactically valid for the stated version and small enough to read on a phone.
-- Mark runnable Rust code fences as `rust`; use `ts` for TypeScript and `json` for configuration.
+- Use `rust` for Rust code, `ts` for TypeScript and `json` for configuration.
+- Write ` ```rust run ` to turn a snippet into an editable block with a Run button. The app sends it to Rust Playground, so a runnable snippet must use only the standard library, finish successfully, and print something (or be a `#[test]` module, which runs as tests). It may be a fragment: the app adds `fn main` when it is missing. `npm run check:rust` builds and runs every `rust run` snippet exactly as the app prepares it, and `npm run check:tauri` compiles snippets that use the `tauri` crate.
 - Do not include a claim that is not supported by a module source.
 - Cite source IDs on every quiz block and list clickable source links in the final `Sources` section.
 - Do not use “always”, “never”, or version-sensitive claims unless the official source supports them.

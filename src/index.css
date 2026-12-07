@@ -357,6 +357,113 @@ h3 {
   font-size: 0.85rem;
 }
 
+.runnable {
+  margin: 14px 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #081827;
+  overflow: hidden;
+}
+
+.runnable-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.runnable-label {
+  color: var(--primary);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.runnable-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.runnable-button {
+  width: auto;
+  min-height: 40px;
+  padding: 8px 14px;
+}
+
+.runnable-editor {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: 'SFMono-Regular', Consolas, monospace;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  resize: vertical;
+  tab-size: 4;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.runnable-editor:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.runnable-result {
+  border-top: 1px solid var(--border);
+  padding: 10px 14px 4px;
+}
+
+.runnable .runnable-status {
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.runnable .runnable-ok {
+  color: var(--success);
+}
+
+.runnable .runnable-fail {
+  color: var(--danger);
+}
+
+.runnable .runnable-output {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.runnable .runnable-messages {
+  color: var(--warning);
+}
+
+.runnable .runnable-note {
+  margin: 0;
+  padding: 8px 14px 10px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.runnable .runnable-warning {
+  color: var(--warning);
+  border-top: 1px solid var(--border);
+}
+
 .lesson-content blockquote {
   border-left: 3px solid var(--primary);
   padding-left: 12px;

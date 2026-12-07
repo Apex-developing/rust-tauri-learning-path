@@ -5,10 +5,10 @@ title: "Володіння, посилання та зрізи"
 description: "Передбачайте переміщення та позичання, безпечно використовуйте незмінні та змінні посилання."
 estimated_minutes: 50
 prerequisites: ["02"]
-source_ids: ["RUST-BOOK-CH04"]
+source_ids: ["RUST-BOOK-CH04", "RUST-BOOK-DROP"]
 quiz:
   required_score: 100
-  question_count: 12
+  question_count: 14
   passing_rule: exact-match
 ---
 
@@ -24,7 +24,7 @@ quiz:
 
 Прості значення фіксованого розміру, такі як `i32`, реалізують `Copy`, тому присвоєння створює незалежну копію:
 
-```rust
+```rust run
 let first = 5;
 let second = first;
 println!("{first}");
@@ -32,7 +32,7 @@ println!("{first}");
 
 `String` володіє даними в купі (heap). Присвоєння переміщує (moves) володіння, а не створює неявну дорогу копію:
 
-```rust
+```rust run
 let first = String::from("hello");
 let second = first;
 // println!("{first}"); // не дозволено: first було переміщено
@@ -45,7 +45,7 @@ println!("{second}");
 
 **Посилання** дає функції змогу використовувати значення, не володіючи ним. `&T` — це незмінне посилання; воно дозволяє читати, але не змінювати позичене значення.
 
-```rust
+```rust run
 fn length_of(text: &String) -> usize {
     text.len()
 }
@@ -57,13 +57,14 @@ println!("{name} has {length} letters");
 
 Змінне посилання використовує `&mut T`. І сама прив'язка, і посилання мають бути позначені як змінні.
 
-```rust
+```rust run
 fn add_mark(text: &mut String) {
     text.push('!');
 }
 
 let mut message = String::from("Ready");
 add_mark(&mut message);
+println!("{message}");
 ```
 
 ## Урок 3: Правила позичання
@@ -76,7 +77,7 @@ add_mark(&mut message);
 
 **Зріз** (slice) — це посилання на неперервну частину колекції. Рядковий зріз має тип `&str`; він позичає текст, а не володіє ним.
 
-```rust
+```rust run
 fn first_word(text: &str) -> &str {
     for (index, byte) in text.bytes().enumerate() {
         if byte == b' ' {
@@ -85,9 +86,36 @@ fn first_word(text: &str) -> &str {
     }
     &text[..]
 }
+
+println!("{}", first_word("hello world"));
 ```
 
 Рядкові літерали мають тип `&str`. Обирайте параметр функції типу `&str`, коли функції потрібно лише читати текст: він приймає і рядкові зрізи, і посилання на `String`. Наприклад, `length_of` з уроку 2 краще записати як `fn length_of(text: &str) -> usize`: вона й далі приймає `&name`, а тепер також приймає літерал, як-от `length_of("Ada")`.
+
+## Урок 5: Drop виконує прибирання, коли власник залишає область видимості
+
+Урок 1 казав, що значення знищується (drop), коли його власник залишає область видимості. Тип може сам визначити, що робить це прибирання, реалізувавши трейт `Drop`. Тоді Rust викликає його метод `drop` автоматично: файли закриваються, пам'ять звільняється, а блокування знімаються без жодного виклику прибирання у вашому коді. Прив'язування ресурсу до часу життя значення, яке ним володіє, іноді називають **RAII**.
+
+```rust run
+struct Guard(&'static str);
+
+impl Drop for Guard {
+    fn drop(&mut self) {
+        println!("cleaning up {}", self.0);
+    }
+}
+
+fn main() {
+    let _outer = Guard("outer");
+    {
+        let _inner = Guard("inner");
+        println!("inside the block");
+    }
+    println!("after the block");
+}
+```
+
+Програма виводить `inside the block`, `cleaning up inner`, `after the block` і нарешті `cleaning up outer`. Змінні знищуються у зворотному порядку створення, а `_inner` знищується одразу, щойно закінчується його блок. Rust не дозволяє викликати метод `drop` самостійно. Щоб прибрати раніше, до кінця області видимості, передайте значення у `drop(value)` — це `std::mem::drop` зі стандартної бібліотеки.
 
 ## Перевірте своє розуміння
 
@@ -367,12 +395,60 @@ lesson_anchor: "урок-2-позичайте-не-забираючи-волод
 source_ids: ["RUST-BOOK-CH04"]
 ```
 
+```quiz
+id: "03-q13"
+type: multiple-choice
+prompt: "Коли Rust викликає метод `drop` типу, що реалізує `Drop`?"
+select: single
+options:
+  - id: a
+    text: "Лише коли програма викликає `value.drop()` вручну"
+    correct: false
+  - id: b
+    text: "Автоматично, коли значення-власник залишає область видимості"
+    correct: true
+  - id: c
+    text: "Лише коли завершується вся програма"
+    correct: false
+  - id: d
+    text: "Щоразу, коли значення позичається через `&`"
+    correct: false
+explanation: "Rust виконує `drop` автоматично, коли власник залишає область видимості. Виклик методу вручну — помилка компіляції; щоб прибрати раніше, передайте значення у `drop(value)`."
+lesson_anchor: "урок-5-drop-виконує-прибирання-коли-власник-залишає-область-видимості"
+source_ids: ["RUST-BOOK-DROP"]
+```
+
+```quiz
+id: "03-q14"
+type: multiple-choice
+prompt: "Які твердження про знищення значень правильні?"
+select: multiple
+options:
+  - id: a
+    text: "Значення знищуються у зворотному порядку створення."
+    correct: true
+  - id: b
+    text: "`drop(value)` може прибрати значення до кінця його області видимості."
+    correct: true
+  - id: c
+    text: "Правильно звільнити значення можна, самостійно викликавши його метод `drop`."
+    correct: false
+  - id: d
+    text: "Значення знищується, щойно його хтось позичає."
+    correct: false
+explanation: "Змінні знищуються у зворотному порядку, а стандартна функція `drop` (`std::mem::drop`) забирає володіння, щоб знищити значення раніше. Прямий виклик `Drop::drop` не дозволений, а позичання ніколи не знищує значення."
+lesson_anchor: "урок-5-drop-виконує-прибирання-коли-власник-залишає-область-видимості"
+source_ids: ["RUST-BOOK-DROP"]
+```
+
 ## Що ви можете робити зараз
 
 - Передбачати, коли String переміщується, а коли копіюється.
 - Позичати значення незмінно або змінно з правильним синтаксисом.
 - Обирати `&str`, коли функції потрібно лише читати текст.
+- Пояснити, що Rust автоматично виконує прибирання `Drop` типу, коли його власник залишає область видимості.
 
 ## Джерела
 
 - [Мова програмування Rust — Розуміння володіння](https://doc.rust-lang.org/stable/book/ch04-00-understanding-ownership.html)
+- [Мова програмування Rust — Виконання коду під час очищення за допомогою трейта Drop](https://doc.rust-lang.org/stable/book/ch15-03-drop.html)

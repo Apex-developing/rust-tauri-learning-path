@@ -56,9 +56,11 @@ To call a function inside a module, you use a **path**. A path can be:
 
 To bring a path into scope so you do not have to repeat it, use the `use` keyword:
 
-```rust
+```rust run
 mod garden {
-    pub fn plant_flower() {}
+    pub fn plant_flower() {
+        println!("planted a flower");
+    }
 }
 
 use crate::garden::plant_flower;
@@ -83,7 +85,7 @@ To verify values in a test, use these macros:
 
 A standard unit test file structure looks like this:
 
-```rust
+```rust run
 pub fn add(a: i32, b: i32) -> i32 {
     a + b
 }

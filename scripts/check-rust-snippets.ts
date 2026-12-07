@@ -2,6 +2,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { spawnSync } from 'child_process';
+import { prepareProgram } from '../src/lib/rust-program.ts';
 
 const MODULES_DIR = path.join(process.cwd(), 'content', 'modules');
 const TAURI_CRATE_DIR = path.join(process.cwd(), 'scripts', 'tauri-snippets');
@@ -10,6 +11,7 @@ const TAURI_MODE = process.argv.includes('--tauri');
 interface Snippet {
   code: string;
   location: string;
+  runnable: boolean;
 }
 
 interface Result {
@@ -33,11 +35,12 @@ function snippetsByFile(): Map<string, Snippet[]> {
     const lines = lessonPart(fs.readFileSync(path.join(MODULES_DIR, file), 'utf-8')).split('\n');
     const snippets: Snippet[] = [];
     for (let i = 0; i < lines.length; i++) {
-      if (lines[i].trim() !== '```rust') continue;
+      const fence = /^```rust(\s+run)?\s*$/.exec(lines[i].trim());
+      if (!fence) continue;
       const start = i + 1;
       let end = start;
       while (end < lines.length && lines[end].trim() !== '```') end++;
-      snippets.push({ code: lines.slice(start, end).join('\n'), location: `${file}:${start}` });
+      snippets.push({ code: lines.slice(start, end).join('\n'), location: `${file}:${start}`, runnable: Boolean(fence[1]) });
       i = end;
     }
     result.set(file, snippets);
@@ -74,6 +77,23 @@ function checkStd(code: string, dir: string): Result {
   const asItems = rustc(asTest ? code : `${code}\nfn main() {}\n`, asTest);
   if (asItems.ok) return asItems;
   return rustc(`fn main() {\n${code}\n}\n`, false);
+}
+
+// Snippets marked `rust run` get a Run button in the app, so they must build as the exact
+// program the app sends to Rust Playground, run successfully, and print something.
+function checkRunnable(code: string, dir: string): Result {
+  const { source, tests } = prepareProgram(code);
+  const file = path.join(dir, 'runnable.rs');
+  const binary = path.join(dir, 'runnable-bin');
+  fs.writeFileSync(file, source);
+  const build = run('rustc', [...(tests ? ['--test'] : []), '--edition', '2021', '-A', 'warnings', '-o', binary, file]);
+  if (!build.ok) return build;
+  const executed = spawnSync(binary, [], { encoding: 'utf-8', timeout: 10_000 });
+  if (executed.error || executed.status !== 0) {
+    return { ok: false, error: `error: the program exited with ${executed.status ?? executed.error?.message}\n${executed.stdout}${executed.stderr}` };
+  }
+  if (!executed.stdout.trim()) return { ok: false, error: 'error: a runnable snippet must print something' };
+  return { ok: true, error: '' };
 }
 
 // Tauri snippets often build on earlier ones in the same lesson (a state struct, then the
@@ -142,8 +162,9 @@ if (TAURI_MODE) {
       skipped++;
       continue;
     }
-    const result = seen.get(snippet.code) ?? checkStd(snippet.code, dir);
-    seen.set(snippet.code, result);
+    const key = `${snippet.runnable ? 'run:' : ''}${snippet.code}`;
+    const result = seen.get(key) ?? (snippet.runnable ? checkRunnable(snippet.code, dir) : checkStd(snippet.code, dir));
+    seen.set(key, result);
     report(snippet, result);
   }
   fs.rmSync(dir, { recursive: true, force: true });

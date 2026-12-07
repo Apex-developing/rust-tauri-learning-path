@@ -14,6 +14,9 @@ All content must be derived from the official documentation below. Links are del
 | `RUST-BOOK-CH08` | [The Rust Programming Language — Common Collections](https://doc.rust-lang.org/stable/book/ch08-00-common-collections.html) | 04 |
 | `RUST-BOOK-CH09` | [The Rust Programming Language — Error Handling](https://doc.rust-lang.org/stable/book/ch09-00-error-handling.html) | 04, 08 |
 | `RUST-BOOK-CH11` | [The Rust Programming Language — Automated Tests](https://doc.rust-lang.org/stable/book/ch11-00-testing.html) | 05, 12 |
+| `RUST-BOOK-DROP` | [The Rust Programming Language — Running Code on Cleanup with the Drop Trait](https://doc.rust-lang.org/stable/book/ch15-03-drop.html) | 03, 08 |
+| `RUST-BOOK-ADV-TYPES` | [The Rust Programming Language — Advanced Types](https://doc.rust-lang.org/stable/book/ch20-03-advanced-types.html) | 04 |
+| `RUST-API-BUILDER` | [Rust API Guidelines — Builders enable construction of complex values](https://rust-lang.github.io/api-guidelines/type-safety.html#builders-enable-construction-of-complex-values-c-builder) | 07 |
 | `CARGO-FIRST` | [The Cargo Book — Getting Started](https://doc.rust-lang.org/cargo/getting-started/index.html) | 01 |
 | `CARGO-TEST` | [The Cargo Book — `cargo test`](https://doc.rust-lang.org/cargo/commands/cargo-test.html) | 05 |
 | `RUST-ASYNC-INTRO` | [Asynchronous Programming in Rust — Introduction](https://rust-lang.github.io/async-book/) | 09 |
@@ -45,3 +48,4 @@ All content must be derived from the official documentation below. Links are del
 - TypeScript syntax and browser-facing TypeScript guidance must be supported by the official TypeScript Handbook.
 - Serde is the exception needed to explain Rust/Tauri data serialization; use only its official documentation.
 - Third-party blog posts, tutorials, Stack Overflow answers, and model-generated claims are not acceptable instructional sources.
+- Rust Playground (`play.rust-lang.org`), an official Rust Project service, only compiles and runs learner-edited snippets behind Run buttons. It is not an instructional source, and no lesson claim may rely on it.

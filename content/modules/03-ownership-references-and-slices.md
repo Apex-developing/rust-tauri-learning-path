@@ -5,10 +5,10 @@ title: "Ownership, References, and Slices"
 description: "Predict moves and borrows, then use immutable and mutable references safely."
 estimated_minutes: 50
 prerequisites: ["02"]
-source_ids: ["RUST-BOOK-CH04"]
+source_ids: ["RUST-BOOK-CH04", "RUST-BOOK-DROP"]
 quiz:
   required_score: 100
-  question_count: 12
+  question_count: 14
   passing_rule: exact-match
 ---
 
@@ -24,7 +24,7 @@ Ownership is Rust's way of deciding who is responsible for cleaning up a value. 
 
 Simple fixed-size values such as `i32` implement `Copy`, so assignment makes an independent copy:
 
-```rust
+```rust run
 let first = 5;
 let second = first;
 println!("{first}");
@@ -32,7 +32,7 @@ println!("{first}");
 
 `String` owns heap data. Assigning it moves ownership instead of making an implicit expensive copy:
 
-```rust
+```rust run
 let first = String::from("hello");
 let second = first;
 // println!("{first}"); // not allowed: first was moved
@@ -45,7 +45,7 @@ Use `.clone()` when you intentionally need a separate owned copy.
 
 A **reference** lets a function use a value without owning it. `&T` is an immutable reference; it allows reading but not changing the borrowed value.
 
-```rust
+```rust run
 fn length_of(text: &String) -> usize {
     text.len()
 }
@@ -57,13 +57,14 @@ println!("{name} has {length} letters");
 
 A mutable reference uses `&mut T`. Both the binding and the reference must be marked mutable.
 
-```rust
+```rust run
 fn add_mark(text: &mut String) {
     text.push('!');
 }
 
 let mut message = String::from("Ready");
 add_mark(&mut message);
+println!("{message}");
 ```
 
 ## Lesson 3: The borrowing rules
@@ -76,7 +77,7 @@ This rule prevents one part of a program from changing data while another part a
 
 A **slice** is a reference to a contiguous part of a collection. A string slice has type `&str`; it borrows text instead of owning it.
 
-```rust
+```rust run
 fn first_word(text: &str) -> &str {
     for (index, byte) in text.bytes().enumerate() {
         if byte == b' ' {
@@ -85,9 +86,36 @@ fn first_word(text: &str) -> &str {
     }
     &text[..]
 }
+
+println!("{}", first_word("hello world"));
 ```
 
 String literals have type `&str`. Prefer a `&str` function parameter when the function only needs to read text: it accepts both string slices and references to `String`. For example, `length_of` from Lesson 2 is better written as `fn length_of(text: &str) -> usize`: it still accepts `&name`, and it now also accepts a literal such as `length_of("Ada")`.
+
+## Lesson 5: Drop runs cleanup when the owner leaves scope
+
+Lesson 1 said a value is dropped when its owner leaves scope. A type can decide what that cleanup does by implementing the `Drop` trait. Rust then calls its `drop` method automatically, so files are closed, memory is freed, and locks are released without a cleanup call anywhere in your code. Tying a resource to the lifetime of the value that owns it is sometimes called **RAII**.
+
+```rust run
+struct Guard(&'static str);
+
+impl Drop for Guard {
+    fn drop(&mut self) {
+        println!("cleaning up {}", self.0);
+    }
+}
+
+fn main() {
+    let _outer = Guard("outer");
+    {
+        let _inner = Guard("inner");
+        println!("inside the block");
+    }
+    println!("after the block");
+}
+```
+
+The program prints `inside the block`, `cleaning up inner`, `after the block`, and finally `cleaning up outer`. Variables are dropped in the reverse order of their creation, and `_inner` is dropped as soon as its block ends. Rust does not let you call the `drop` method yourself. To clean up before the end of the scope, pass the value to `drop(value)`, which is `std::mem::drop` from the standard library.
 
 ## Check your understanding
 
@@ -367,12 +395,60 @@ lesson_anchor: "lesson-2-borrow-without-taking-ownership"
 source_ids: ["RUST-BOOK-CH04"]
 ```
 
+```quiz
+id: "03-q13"
+type: multiple-choice
+prompt: "When does Rust call the `drop` method of a type that implements `Drop`?"
+select: single
+options:
+  - id: a
+    text: "Only when the program calls `value.drop()` by hand"
+    correct: false
+  - id: b
+    text: "Automatically, when the owning value goes out of scope"
+    correct: true
+  - id: c
+    text: "Only when the whole program exits"
+    correct: false
+  - id: d
+    text: "Every time the value is borrowed with `&`"
+    correct: false
+explanation: "Rust runs `drop` automatically when the owner leaves scope. Calling the method by hand is a compile error; to clean up earlier, pass the value to `drop(value)`."
+lesson_anchor: "lesson-5-drop-runs-cleanup-when-the-owner-leaves-scope"
+source_ids: ["RUST-BOOK-DROP"]
+```
+
+```quiz
+id: "03-q14"
+type: multiple-choice
+prompt: "Which statements about dropping values are correct?"
+select: multiple
+options:
+  - id: a
+    text: "Values are dropped in the reverse order of their creation."
+    correct: true
+  - id: b
+    text: "`drop(value)` can clean up a value before the end of its scope."
+    correct: true
+  - id: c
+    text: "You release a value correctly by calling its `drop` method yourself."
+    correct: false
+  - id: d
+    text: "A value is dropped as soon as something borrows it."
+    correct: false
+explanation: "Variables are dropped in reverse order, and the standard `drop` function (`std::mem::drop`) takes ownership to drop a value early. Calling the `Drop::drop` method directly is not allowed, and borrowing never drops a value."
+lesson_anchor: "lesson-5-drop-runs-cleanup-when-the-owner-leaves-scope"
+source_ids: ["RUST-BOOK-DROP"]
+```
+
 ## What you can do now
 
 - Predict when a String is moved versus copied.
 - Borrow values immutably or mutably with the correct syntax.
 - Choose `&str` when a function only needs to read text.
+- Explain that Rust runs a type's `Drop` cleanup automatically when its owner leaves scope.
 
 ## Sources
 
 - [The Rust Programming Language — Understanding Ownership](https://doc.rust-lang.org/stable/book/ch04-00-understanding-ownership.html)
+- [The Rust Programming Language — Running Code on Cleanup with the Drop Trait](https://doc.rust-lang.org/stable/book/ch15-03-drop.html)
